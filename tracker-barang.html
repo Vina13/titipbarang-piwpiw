@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ARIRANG Titip — Tracker Penitipan Barang GBK</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f4fa;
+      color: #181326;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-[#2e1065] via-[#4c1d95] to-[#6d28d9] text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 text-sm font-bold">🛒</span>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">ARIRANG Titip GBK</h1>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <p class="text-[11px] text-purple-200 truncate">Tracker DP, Penitipan &amp; Pelunasan</p>
+          <span id="syncBadge" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-purple-100 shrink-0">Lokal</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnOpenRates" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium transition">
+          Tarif
+        </button>
+        <button id="btnOpenBackup" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium transition">
+          Backup
+        </button>
+        <button id="btnOpenAddTop" type="button" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-[#4c1d95] hover:bg-purple-50 text-xs font-bold shadow-sm transition">
+          + Tambah
+        </button>
+      </div>
+    </div>
+
+    <!-- Day Selector -->
+    <div class="max-w-3xl mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="dayTabs">
+      <button type="button" data-day="all" class="day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition">Semua Hari</button>
+      <button type="button" data-day="26 Des" class="day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition">Day 1 · 26 Des</button>
+      <button type="button" data-day="27 Des" class="day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition">Day 2 · 27 Des</button>
+      <button type="button" data-day="29 Des" class="day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition">Day 3 · 29 Des</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="kpiGrid">
+      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
+        <div class="text-[11px] font-medium text-slate-500">Uang Masuk</div>
+        <div class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5" id="kpiPaid">Rp0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5" id="kpiRemaining">Sisa tagihan: Rp0</div>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
+        <div class="text-[11px] font-medium text-slate-500">Isi Troli A</div>
+        <div class="text-base sm:text-lg font-extrabold text-[#4c1d95] mt-0.5" id="kpiTroliA">0 tas</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Sedang dititip</div>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
+        <div class="text-[11px] font-medium text-slate-500">Isi Troli B</div>
+        <div class="text-base sm:text-lg font-extrabold text-[#4c1d95] mt-0.5" id="kpiTroliB">0 tas</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Sedang dititip</div>
+      </div>
+      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
+        <div class="text-[11px] font-medium text-slate-500">Total Order</div>
+        <div class="text-base sm:text-lg font-extrabold text-slate-800 mt-0.5" id="kpiTotal">0</div>
+        <div class="text-[11px] text-slate-400 mt-0.5" id="kpiBreakdown">0 DP · 0 Ambil</div>
+      </div>
+    </section>
+
+    <!-- Slot Kuota Card -->
+    <section class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm space-y-2" id="slotCard">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[11px] font-medium text-slate-500" id="slotLabel">Sisa Slot Penitipan</div>
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span class="text-base font-extrabold text-[#4c1d95]" id="slotRemainingText">0 / 0</span>
+            <span class="text-[11px] text-slate-500" id="slotUsedText">(0 terpakai)</span>
+          </div>
+        </div>
+        <button id="btnOpenSlots" type="button" class="px-3 py-1.5 rounded-lg bg-purple-50 text-[#4c1d95] border border-purple-200 text-xs font-bold hover:bg-purple-100 transition shrink-0">
+          Atur Slot
+        </button>
+      </div>
+      <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+        <div id="slotProgressBar" class="h-full rounded-full bg-[#6d28d9] transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div id="slotPerDayPills" class="flex items-center gap-1.5 flex-wrap text-[11px]"></div>
+    </section>
+
+    <!-- Search & Status Filter -->
+    <section class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm space-y-2.5">
+      <div class="relative">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Cari nama, kode tag (mis. A-01), atau 4 digit WA..."
+          class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="statusTabs">
+        <button type="button" data-status="all" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Semua</button>
+        <button type="button" data-status="dp" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">1. Booking / DP</button>
+        <button type="button" data-status="stored" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">2. Dititip (Lunas)</button>
+        <button type="button" data-status="picked_up" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">3. Sudah Diambil</button>
+      </div>
+    </section>
+
+    <!-- Orders List -->
+    <section id="ordersList" class="space-y-3"></section>
+  </main>
+
+  <!-- Floating Add Button (Mobile) -->
+  <button
+    id="btnOpenAddFab"
+    type="button"
+    aria-label="Tambah Penitipan"
+    class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-[#6d28d9] hover:bg-[#5b21b6] text-white font-bold text-sm shadow-lg shadow-purple-900/30 active:scale-95 transition"
+  >
+    <span class="text-lg leading-none">+</span>
+    <span>Tambah Titipan</span>
+  </button>
+
+  <!-- Modal: Add / Edit Order -->
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-xl">
+      <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h2 id="modalTitle" class="text-base font-bold text-slate-900">Tambah Penitipan</h2>
+        <button id="btnCloseOrderModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <form id="orderForm" class="p-4 space-y-3.5">
+        <input type="hidden" id="fieldId" />
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Hari Konser</label>
+            <select id="fieldDay" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500">
+              <option value="26 Des">Day 1 · 26 Des</option>
+              <option value="27 Des">Day 2 · 27 Des</option>
+              <option value="29 Des">Day 3 · 29 Des</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Status Awal</label>
+            <select id="fieldStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500">
+              <option value="dp">1. Booking / DP</option>
+              <option value="stored">2. Dititip (Hari H)</option>
+              <option value="picked_up">3. Sudah Diambil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penitip *</label>
+            <input id="fieldName" type="text" required placeholder="cth: Nisa" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp *</label>
+            <input id="fieldPhone" type="tel" required placeholder="0812..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-600">Kategori &amp; Tarif</label>
+            <button id="btnManageRatesFromOrder" type="button" class="text-[11px] font-bold text-[#6d28d9] hover:underline">Atur Kategori &amp; Tarif</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2" id="presetRates"></div>
+          <input id="fieldItem" type="text" required placeholder="Detail barang, cth: Ransel hitam + payung lipat" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Troli</label>
+            <select id="fieldTrolley" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500">
+              <option value="Troli A">Troli A</option>
+              <option value="Troli B">Troli B</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Tag / Kupon *</label>
+            <input id="fieldTag" type="text" required placeholder="cth: A-01" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 uppercase focus:ring-2 focus:ring-purple-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Tarif (Rp)</label>
+            <input id="fieldTotal" type="number" min="0" step="1000" required value="30000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Sudah Dibayar / DP (Rp)</label>
+            <div class="flex gap-1.5">
+              <input id="fieldPaid" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+              <button id="btnPayFull" type="button" class="px-2.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 hover:bg-emerald-100 shrink-0">Lunas</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Dokumentasi Barang (Opsional)</label>
+          <input id="fieldPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <div class="flex items-center gap-2">
+            <button id="btnPickOrderPhoto" type="button" class="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 text-[#4c1d95] text-xs font-bold hover:bg-purple-100 transition">
+              📷 Ambil / Pilih Foto
+            </button>
+            <div id="orderPhotoPreviewWrap" class="hidden items-center gap-2">
+              <img id="orderPhotoPreviewImg" alt="Preview foto barang" class="w-12 h-12 rounded-lg object-cover border border-purple-200" />
+              <button id="btnRemoveOrderPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="btnCancelModal" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-sm font-bold shadow-sm">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Delete -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-4 space-y-3 shadow-xl">
+      <h3 class="text-sm font-bold text-slate-900" id="confirmTitle">Konfirmasi</h3>
+      <p class="text-xs text-slate-600" id="confirmDesc">Yakin mau hapus data ini?</p>
+      <div class="flex gap-2 pt-1">
+        <button id="btnConfirmCancel" type="button" class="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+        <button id="btnConfirmOk" type="button" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Backup & Export -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Backup &amp; Kelola Data</h3>
+        <button id="btnCloseBackup" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <p class="text-xs text-slate-500">Data tersimpan otomatis di browser HP ini. Export JSON/CSV untuk cadangan atau kirim ke HP partner.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnExportCsv" type="button" class="py-2.5 px-3 rounded-xl bg-purple-50 text-[#4c1d95] border border-purple-200 text-xs font-bold hover:bg-purple-100">Download CSV</button>
+        <button id="btnExportJson" type="button" class="py-2.5 px-3 rounded-xl bg-purple-50 text-[#4c1d95] border border-purple-200 text-xs font-bold hover:bg-purple-100">Download JSON</button>
+      </div>
+      <div class="border-t border-slate-100 pt-3">
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Restore dari file JSON</label>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" />
+      </div>
+      <div class="border-t border-slate-100 pt-3 flex gap-2">
+        <button id="btnResetSample" type="button" class="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Muat Contoh Data</button>
+        <button id="btnClearAll" type="button" class="flex-1 py-2 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50">Kosongkan Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: CRUD Kategori & Tarif -->
+  <div id="ratesModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Atur Kategori &amp; Tarif</h3>
+        <button id="btnCloseRates" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <form id="rateForm" class="bg-purple-50/70 border border-purple-100 rounded-xl p-3 space-y-2.5">
+          <input type="hidden" id="rateFieldId" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Kategori *</label>
+              <input id="rateFieldName" type="text" required placeholder="cth: Koper Besar" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tarif (Rp) *</label>
+              <input id="rateFieldPrice" type="number" min="0" step="1000" required placeholder="40000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnSaveRate" type="submit" class="flex-1 py-2 rounded-lg bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-xs font-bold transition">+ Tambah Kategori</button>
+            <button id="btnCancelRateEdit" type="button" class="hidden py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600">Batal</button>
+          </div>
+        </form>
+
+        <div id="ratesList" class="space-y-2"></div>
+
+        <div class="pt-1 border-t border-slate-100 flex justify-end">
+          <button id="btnResetRates" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Reset ke Default</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Quick Camera Input -->
+  <input id="quickPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+  <!-- Modal: Preview & Share Foto -->
+  <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="photoModalTitle" class="text-sm font-bold text-slate-900">Foto Barang</h3>
+          <p id="photoModalSubtitle" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button id="btnClosePhotoModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="bg-slate-950 flex items-center justify-center max-h-[60vh] overflow-hidden">
+        <img id="photoModalImg" alt="Foto barang titipan" class="max-w-full max-h-[60vh] object-contain" />
+      </div>
+      <div class="p-3 flex items-center gap-2 bg-white">
+        <button id="btnSharePhoto" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Simpan / Share Foto</button>
+        <button id="btnDeletePhotoFromModal" type="button" class="py-2.5 px-3 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 transition">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Atur Slot Per Hari -->
+  <div id="slotsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Atur Kuota Slot per Hari</h3>
+        <button id="btnCloseSlots" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <form id="slotsForm" class="p-4 space-y-3">
+        <p class="text-xs text-slate-500">Setiap order aktif (Booking/DP &amp; Dititip) otomatis mengurangi sisa slot di hari tersebut.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Day 1 · 26 Desember 2026</label>
+          <input id="slotInput26" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Day 2 · 27 Desember 2026</label>
+          <input id="slotInput27" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Day 3 · 29 Desember 2026</label>
+          <input id="slotInput29" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="btnCancelSlots" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-sm font-bold shadow-sm">Simpan Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA7DuqvZLpeZXMXd2-34mWqBD8B-_30jXE",
+      authDomain: "my-dream-wedding-51c4e.firebaseapp.com",
+      projectId: "my-dream-wedding-51c4e",
+      storageBucket: "my-dream-wedding-51c4e.firebasestorage.app",
+      messagingSenderId: "434649960798",
+      appId: "1:434649960798:web:e448d6f518789c1ef97fcf",
+      measurementId: "G-NHZH62BM2G"
+    };
+    const ORDERS_COL = 'titipbarang_piwpiw_orders';
+    const SETTINGS_COL = 'titipbarang_piwpiw';
+    const SETTINGS_DOC = 'settings';
+    let db = null;
+
+    const STORAGE_KEY = 'arirang_titip_gbk_v1';
+    const RATES_STORAGE_KEY = 'arirang_titip_rates_v1';
+    const SLOTS_STORAGE_KEY = 'arirang_titip_slots_v1';
+    const DEFAULT_SLOTS = { '26 Des': 20, '27 Des': 20, '29 Des': 20 };
+
+    const DEFAULT_RATES = [
+      { id: 'rate-1', name: 'Barang Kecil', price: 15000 },
+      { id: 'rate-2', name: 'Ransel / Tote', price: 30000 },
+      { id: 'rate-3', name: 'Koper Kabin', price: 50000 }
+    ];
+
+    const SAMPLE_ORDERS = [
+      {
+        id: 'ord-1',
+        day: '26 Des',
+        name: 'Rara (Contoh)',
+        phone: '081298765432',
+        item: 'Ransel hitam + payung lipat',
+        trolley: 'Troli A',
+        tag: 'A-01',
+        total: 30000,
+        paid: 15000,
+        status: 'dp',
+        createdAt: '2026-12-15 14:20',
+        storedAt: '',
+        pickedAt: ''
+      },
+      {
+        id: 'ord-2',
+        day: '26 Des',
+        name: 'Dinda (Contoh)',
+        phone: '085611223344',
+        item: 'Koper kabin ungu 20 inch',
+        trolley: 'Troli B',
+        tag: 'B-01',
+        total: 50000,
+        paid: 50000,
+        status: 'stored',
+        createdAt: '2026-12-15 14:35',
+        storedAt: '26 Des 16:40',
+        pickedAt: ''
+      },
+      {
+        id: 'ord-3',
+        day: '26 Des',
+        name: 'Kevin (Contoh)',
+        phone: '081344556677',
+        item: 'Totebag kanvas + tripod mini',
+        trolley: 'Troli A',
+        tag: 'A-02',
+        total: 30000,
+        paid: 30000,
+        status: 'stored',
+        createdAt: '2026-12-15 15:00',
+        storedAt: '26 Des 17:15',
+        pickedAt: ''
+      },
+      {
+        id: 'ord-4',
+        day: '27 Des',
+        name: 'Salsa (Contoh)',
+        phone: '087899001122',
+        item: 'Payung panjang + tumbler',
+        trolley: 'Troli A',
+        tag: 'A-03',
+        total: 15000,
+        paid: 15000,
+        status: 'picked_up',
+        createdAt: '2026-12-15 15:05',
+        storedAt: '27 Des 17:00',
+        pickedAt: '27 Des 23:25'
+      }
+    ];
+
+    let state = {
+      orders: [],
+      rates: [],
+      slots: { '26 Des': 20, '27 Des': 20, '29 Des': 20 },
+      dayFilter: 'all',
+      statusFilter: 'all',
+      search: '',
+      pendingConfirmAction: null,
+      draftPhoto: '',
+      quickPhotoOrderId: null,
+      activePhotoOrderId: null
+    };
+
+    function loadOrders() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.orders = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
+      saveOrders();
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
+      } catch (e) {
+        showToast('Memori browser penuh, hapus foto lama atau backup JSON');
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 720, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format gambar tidak didukung'));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function shareOrDownloadPhoto(order) {
+      if (!order || !order.photo) return;
+      const filename = `titip-${order.tag || 'foto'}.jpg`;
+      try {
+        const res = await fetch(order.photo);
+        const blob = await res.blob();
+        const file = new File([blob], filename, { type: 'image/jpeg' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `Foto Titipan ${order.tag}`,
+            text: `Dokumentasi barang ${order.name} (${order.tag})`,
+            files: [file]
+          });
+          return;
+        }
+      } catch (e) {}
+      const a = document.createElement('a');
+      a.href = order.photo;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Foto disimpan ke perangkat');
+    }
+
+    function loadSlots() {
+      try {
+        const raw = localStorage.getItem(SLOTS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.slots = {
+              '26 Des': Math.max(0, Number(parsed['26 Des']) || 0),
+              '27 Des': Math.max(0, Number(parsed['27 Des']) || 0),
+              '29 Des': Math.max(0, Number(parsed['29 Des']) || 0)
+            };
+            return;
+          }
+        }
+      } catch (e) {}
+      state.slots = { ...DEFAULT_SLOTS };
+      saveSlots();
+    }
+
+    function setSyncStatus(mode) {
+      const el = document.getElementById('syncBadge');
+      if (!el) return;
+      if (mode === 'cloud') {
+        el.textContent = 'Cloud Aktif';
+        el.className = 'px-1.5 py-0.5 rounded bg-emerald-400/25 text-[10px] font-bold text-emerald-100 shrink-0';
+      } else if (mode === 'error') {
+        el.textContent = 'Offline / Cek Rules';
+        el.className = 'px-1.5 py-0.5 rounded bg-amber-400/25 text-[10px] font-bold text-amber-100 shrink-0';
+      } else {
+        el.textContent = 'Lokal';
+        el.className = 'px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-purple-100 shrink-0';
+      }
+    }
+
+    async function syncOrderToCloud(order) {
+      if (!db || !order || !order.id) return;
+      try {
+        await db.collection(ORDERS_COL).doc(order.id).set(order);
+        setSyncStatus('cloud');
+      } catch (e) {
+        setSyncStatus('error');
+      }
+    }
+
+    async function deleteOrderFromCloud(id) {
+      if (!db || !id) return;
+      try {
+        await db.collection(ORDERS_COL).doc(id).delete();
+        setSyncStatus('cloud');
+      } catch (e) {
+        setSyncStatus('error');
+      }
+    }
+
+    async function syncSettingsToCloud() {
+      if (!db) return;
+      try {
+        await db.collection(SETTINGS_COL).doc(SETTINGS_DOC).set({
+          rates: state.rates,
+          slots: state.slots,
+          updatedAt: new Date().toISOString()
+        });
+        setSyncStatus('cloud');
+      } catch (e) {
+        setSyncStatus('error');
+      }
+    }
+
+    function initFirebaseSync() {
+      if (typeof firebase === 'undefined' || !FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) return;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        db = firebase.firestore();
+
+        db.collection(ORDERS_COL).onSnapshot(
+          (snap) => {
+            setSyncStatus('cloud');
+            const cloudOrders = [];
+            snap.forEach((doc) => {
+              const d = doc.data();
+              if (d && d.id) cloudOrders.push(d);
+            });
+            if (cloudOrders.length > 0 || !state.orders.some((o) => String(o.name || '').includes('(Contoh)'))) {
+              cloudOrders.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+              state.orders = cloudOrders;
+              saveOrders();
+              renderAll();
+            }
+          },
+          () => {
+            setSyncStatus('error');
+          }
+        );
+
+        db.collection(SETTINGS_COL).doc(SETTINGS_DOC).onSnapshot(
+          (doc) => {
+            setSyncStatus('cloud');
+            if (doc.exists) {
+              const data = doc.data() || {};
+              if (Array.isArray(data.rates)) {
+                state.rates = data.rates;
+                saveRates();
+                renderPresetRates();
+              }
+              if (data.slots && typeof data.slots === 'object') {
+                state.slots = {
+                  '26 Des': Math.max(0, Number(data.slots['26 Des']) || 0),
+                  '27 Des': Math.max(0, Number(data.slots['27 Des']) || 0),
+                  '29 Des': Math.max(0, Number(data.slots['29 Des']) || 0)
+                };
+                saveSlots();
+                renderSlotCard();
+              }
+            }
+          },
+          () => {
+            setSyncStatus('error');
+          }
+        );
+      } catch (e) {
+        setSyncStatus('error');
+      }
+    }
+
+    function saveSlots() {
+      try {
+        localStorage.setItem(SLOTS_STORAGE_KEY, JSON.stringify(state.slots));
+      } catch (e) {}
+    }
+
+    function getDaySlotStats(day) {
+      const cap = Math.max(0, Number(state.slots[day]) || 0);
+      const used = state.orders.filter((o) => o.day === day && o.status !== 'picked_up').length;
+      const remaining = Math.max(0, cap - used);
+      return { cap, used, remaining };
+    }
+
+    function renderSlotCard() {
+      const days = state.dayFilter === 'all' ? ['26 Des', '27 Des', '29 Des'] : [state.dayFilter];
+      let totalCap = 0;
+      let totalUsed = 0;
+      days.forEach((d) => {
+        const st = getDaySlotStats(d);
+        totalCap += st.cap;
+        totalUsed += st.used;
+      });
+      const totalRemaining = Math.max(0, totalCap - totalUsed);
+      const pct = totalCap > 0 ? Math.min(100, Math.round((totalUsed / totalCap) * 100)) : 0;
+
+      document.getElementById('slotLabel').textContent =
+        state.dayFilter === 'all' ? 'Total Sisa Slot (Semua Hari)' : `Sisa Slot · ${state.dayFilter}`;
+      const remEl = document.getElementById('slotRemainingText');
+      remEl.textContent = `${totalRemaining} / ${totalCap} slot`;
+      remEl.className = totalRemaining === 0
+        ? 'text-base font-extrabold text-rose-600'
+        : totalRemaining <= 3
+        ? 'text-base font-extrabold text-amber-600'
+        : 'text-base font-extrabold text-[#4c1d95]';
+
+      document.getElementById('slotUsedText').textContent = `(${totalUsed} terpakai)`;
+
+      const bar = document.getElementById('slotProgressBar');
+      bar.style.width = `${pct}%`;
+      bar.className = totalRemaining === 0
+        ? 'h-full rounded-full bg-rose-500 transition-all duration-300'
+        : totalRemaining <= 3
+        ? 'h-full rounded-full bg-amber-500 transition-all duration-300'
+        : 'h-full rounded-full bg-[#6d28d9] transition-all duration-300';
+
+      const pillsEl = document.getElementById('slotPerDayPills');
+      pillsEl.innerHTML = ['26 Des', '27 Des', '29 Des'].map((d) => {
+        const st = getDaySlotStats(d);
+        const pillCls = st.remaining === 0
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : st.remaining <= 3
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-slate-50 text-slate-600 border-slate-200';
+        return `<span class="px-2 py-0.5 rounded-md border font-semibold ${pillCls}">${d}: ${st.remaining}/${st.cap}</span>`;
+      }).join('');
+    }
+
+    function openSlotsModal() {
+      document.getElementById('slotInput26').value = state.slots['26 Des'] ?? 20;
+      document.getElementById('slotInput27').value = state.slots['27 Des'] ?? 20;
+      document.getElementById('slotInput29').value = state.slots['29 Des'] ?? 20;
+      const m = document.getElementById('slotsModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSlotsModal() {
+      const m = document.getElementById('slotsModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function loadRates() {
+      try {
+        const raw = localStorage.getItem(RATES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.rates = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
+      saveRates();
+      syncSettingsToCloud();
+    }
+
+    function saveRates() {
+      try {
+        localStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(state.rates));
+      } catch (e) {}
+    }
+
+    function formatShortRp(num) {
+      const n = Number(num) || 0;
+      if (n >= 1000 && n % 1000 === 0) return (n / 1000) + 'rb';
+      return formatRp(n);
+    }
+
+    function renderPresetRates() {
+      const container = document.getElementById('presetRates');
+      if (!state.rates.length) {
+        container.innerHTML = '<div class="col-span-full text-[11px] text-slate-400 py-1">Belum ada preset tarif. Klik "Atur Kategori &amp; Tarif" untuk menambah.</div>';
+        return;
+      }
+      container.innerHTML = state.rates.map((r) => `
+        <button type="button" data-cat="${escapeHtml(r.name)}" data-price="${Number(r.price) || 0}" class="rate-btn px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:border-purple-400 hover:bg-purple-50/50 transition text-left truncate">
+          ${escapeHtml(r.name)} · <span class="font-bold text-[#4c1d95]">${formatShortRp(r.price)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderRatesList() {
+      const container = document.getElementById('ratesList');
+      if (!state.rates.length) {
+        container.innerHTML = '<div class="text-center text-xs text-slate-400 py-4 border border-dashed border-slate-200 rounded-xl">Belum ada kategori tarif.</div>';
+        return;
+      }
+      container.innerHTML = state.rates.map((r) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</div>
+            <div class="text-[11px] font-semibold text-[#6d28d9]">${formatRp(r.price)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-rate-action="edit" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+            <button type="button" data-rate-action="delete" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetRateForm() {
+      document.getElementById('rateFieldId').value = '';
+      document.getElementById('rateFieldName').value = '';
+      document.getElementById('rateFieldPrice').value = '';
+      document.getElementById('btnSaveRate').textContent = '+ Tambah Kategori';
+      document.getElementById('btnCancelRateEdit').classList.add('hidden');
+    }
+
+    function openRatesModal() {
+      resetRateForm();
+      renderRatesList();
+      const m = document.getElementById('ratesModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeRatesModal() {
+      const m = document.getElementById('ratesModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function formatRp(num) {
+      const n = Number(num) || 0;
+      return 'Rp' + n.toLocaleString('id-ID');
+    }
+
+    function nowStamp() {
+      const d = new Date();
+      const pad = (x) => String(x).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function normalizeWa(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) return '62' + digits.slice(1);
+      if (digits.startsWith('62')) return digits;
+      return digits;
+    }
+
+    function formatDayFull(day) {
+      if (day === '26 Des') return '26 Desember 2026';
+      if (day === '27 Des') return '27 Desember 2026';
+      if (day === '29 Des') return '29 Desember 2026';
+      return day || '-';
+    }
+
+    function buildWaHref(o) {
+      const waNum = normalizeWa(o.phone);
+      if (!waNum) return '';
+      const sisa = Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0));
+      const statusText = sisa > 0
+        ? `DP ${formatRp(o.paid)} / Sisa pelunasan ${formatRp(sisa)} saat hari H`
+        : `Lunas (${formatRp(o.total)})`;
+      const msg = [
+        `Halo ${o.name}, titipan barang kamu untuk Konser BTS GBK sudah tercatat ya! 💜`,
+        '',
+        `📌 Kode Tag: ${o.tag} (${o.trolley})`,
+        `📅 Tanggal: ${formatDayFull(o.day)}`,
+        `🎒 Barang: ${o.item}`,
+        `💳 Status: ${statusText}`,
+        '',
+        'Ketentuan singkat:',
+        '• Tunjukkan chat ini saat drop-off di titik temu untuk ambil kupon fisik.',
+        '• Tidak menerima barang berharga (uang tunai, perhiasan, laptop/kamera mahal).',
+        '• Batas pengambilan maksimal 1 jam setelah konser selesai ya.',
+        '',
+        'Sampai ketemu di GBK! 🙌'
+      ].join('\n');
+      return `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getFilteredOrders() {
+      const q = state.search.trim().toLowerCase();
+      return state.orders.filter((o) => {
+        if (state.dayFilter !== 'all' && o.day !== state.dayFilter) return false;
+        if (state.statusFilter !== 'all' && o.status !== state.statusFilter) return false;
+        if (q) {
+          const hay = `${o.name} ${o.tag} ${o.phone} ${o.item} ${o.trolley}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.day-tab').forEach((btn) => {
+        const active = btn.dataset.day === state.dayFilter;
+        btn.className = active
+          ? 'day-tab px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-white text-[#4c1d95] shadow-sm transition'
+          : 'day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/15 text-purple-100 hover:bg-white/25 transition';
+      });
+
+      document.querySelectorAll('.status-tab').forEach((btn) => {
+        const active = btn.dataset.status === state.statusFilter;
+        btn.className = active
+          ? 'status-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-[#4c1d95] text-white shadow-sm transition'
+          : 'status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+      });
+    }
+
+    function renderKpis() {
+      const scoped = state.orders.filter((o) => state.dayFilter === 'all' || o.day === state.dayFilter);
+      const totalPaid = scoped.reduce((acc, o) => acc + (Number(o.paid) || 0), 0);
+      const totalTagihan = scoped.reduce((acc, o) => acc + Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0)), 0);
+      const troliA = scoped.filter((o) => o.status === 'stored' && o.trolley === 'Troli A').length;
+      const troliB = scoped.filter((o) => o.status === 'stored' && o.trolley === 'Troli B').length;
+      const dpCount = scoped.filter((o) => o.status === 'dp').length;
+      const pickedCount = scoped.filter((o) => o.status === 'picked_up').length;
+
+      document.getElementById('kpiPaid').textContent = formatRp(totalPaid);
+      document.getElementById('kpiRemaining').textContent = `Sisa tagihan: ${formatRp(totalTagihan)}`;
+      document.getElementById('kpiTroliA').textContent = `${troliA} tas`;
+      document.getElementById('kpiTroliB').textContent = `${troliB} tas`;
+      document.getElementById('kpiTotal').textContent = String(scoped.length);
+      document.getElementById('kpiBreakdown').textContent = `${dpCount} DP · ${pickedCount} Ambil`;
+    }
+
+    function renderOrders() {
+      const container = document.getElementById('ordersList');
+      const list = getFilteredOrders();
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-purple-200">
+            <div class="text-2xl mb-1">🎒</div>
+            <div class="text-sm font-bold text-slate-700">Belum ada data di filter ini</div>
+            <div class="text-xs text-slate-400 mt-1">Tap "+ Tambah Titipan" di kanan bawah untuk catat booking atau penitipan baru.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const statusBadge = {
+        dp: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">1. Booking / DP</span>',
+        stored: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-[#4c1d95]">2. Dititip</span>',
+        picked_up: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">3. Diambil</span>'
+      };
+
+      container.innerHTML = list.map((o) => {
+        const sisa = Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0));
+        const waHref = buildWaHref(o);
+
+        let actionBtn = '';
+        if (o.status === 'dp') {
+          actionBtn = `<button type="button" data-action="to-stored" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-xs font-bold transition">Terima Barang &amp; Lunasi</button>`;
+        } else if (o.status === 'stored') {
+          actionBtn = `<button type="button" data-action="to-picked" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Serahkan &amp; Selesai</button>`;
+        } else {
+          actionBtn = `<button type="button" data-action="undo-picked" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Kembalikan ke Dititip</button>`;
+        }
+
+        const timeNote = o.status === 'picked_up' && o.pickedAt
+          ? `Diambil: ${escapeHtml(o.pickedAt)}`
+          : o.status === 'stored' && o.storedAt
+          ? `Masuk: ${escapeHtml(o.storedAt)}`
+          : `Order: ${escapeHtml(o.createdAt || '-')}`;
+
+        return `
+          <article class="bg-white rounded-2xl p-3.5 border border-purple-100 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-1 rounded-lg bg-[#2e1065] text-white text-xs font-extrabold tracking-wide shrink-0">${escapeHtml(o.tag)}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.name)}</span>
+                    <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(o.day)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(o.trolley)} · ${timeNote}</div>
+                </div>
+              </div>
+              <div class="shrink-0">${statusBadge[o.status] || ''}</div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2.5 text-xs text-slate-700 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+              <div class="min-w-0 flex-1">${escapeHtml(o.item)}</div>
+              ${o.photo ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${o.photo}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border border-purple-200 group-hover:opacity-90" /></button>` : ''}
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-0.5">
+              <div>
+                <span class="text-slate-500">Tarif:</span> <span class="font-bold text-slate-800">${formatRp(o.total)}</span>
+                <span class="text-slate-300 mx-1">|</span>
+                <span class="text-slate-500">Bayar:</span> <span class="font-bold text-emerald-700">${formatRp(o.paid)}</span>
+              </div>
+              <div>
+                ${sisa > 0
+                  ? `<span class="font-bold text-rose-600">Kurang ${formatRp(sisa)}</span>`
+                  : `<span class="font-bold text-emerald-600">Lunas ✓</span>`}
+              </div>
+            </div>
+
+            <div class="flex items-center flex-wrap gap-2 pt-1">
+              ${actionBtn}
+              <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-purple-200 bg-purple-50 text-[#4c1d95] text-xs font-bold hover:bg-purple-100 transition whitespace-nowrap">📷 ${o.photo ? 'Ganti Foto' : 'Foto'}</button>
+              ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">Kirim Tag WA</a>` : ''}
+              <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">Edit</button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Hapus</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderKpis();
+      renderSlotCard();
+      renderOrders();
+    }
+
+    function suggestNextTag(trolley) {
+      const prefix = trolley === 'Troli B' ? 'B-' : 'A-';
+      const nums = state.orders
+        .filter((o) => o.tag && o.tag.toUpperCase().startsWith(prefix))
+        .map((o) => parseInt(o.tag.slice(2), 10))
+        .filter((n) => !Number.isNaN(n));
+      const next = nums.length ? Math.max(...nums) + 1 : 1;
+      return prefix + String(next).padStart(2, '0');
+    }
+
+    function openOrderModal(order = null) {
+      const modal = document.getElementById('orderModal');
+      document.getElementById('modalTitle').textContent = order ? 'Edit Penitipan' : 'Tambah Penitipan';
+      document.getElementById('fieldId').value = order ? order.id : '';
+      document.getElementById('fieldDay').value = order ? order.day : (state.dayFilter !== 'all' ? state.dayFilter : '26 Des');
+      document.getElementById('fieldStatus').value = order ? order.status : 'dp';
+      document.getElementById('fieldName').value = order ? order.name : '';
+      document.getElementById('fieldPhone').value = order ? order.phone : '';
+      document.getElementById('fieldItem').value = order ? order.item : '';
+      const trolley = order ? order.trolley : 'Troli A';
+      document.getElementById('fieldTrolley').value = trolley;
+      document.getElementById('fieldTag').value = order ? order.tag : suggestNextTag(trolley);
+      const defaultTotal = state.rates.length ? state.rates[0].price : 30000;
+      document.getElementById('fieldTotal').value = order ? order.total : defaultTotal;
+      document.getElementById('fieldPaid').value = order ? order.paid : Math.round(defaultTotal / 2);
+      renderPresetRates();
+      state.draftPhoto = order && order.photo ? order.photo : '';
+      renderOrderPhotoPreview();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderOrderPhotoPreview() {
+      const wrap = document.getElementById('orderPhotoPreviewWrap');
+      const img = document.getElementById('orderPhotoPreviewImg');
+      if (state.draftPhoto) {
+        img.src = state.draftPhoto;
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+      }
+    }
+
+    function openPhotoModal(order) {
+      if (!order || !order.photo) return;
+      state.activePhotoOrderId = order.id;
+      document.getElementById('photoModalTitle').textContent = `Foto Barang · ${order.tag}`;
+      document.getElementById('photoModalSubtitle').textContent = `${order.name} · ${order.item}`;
+      document.getElementById('photoModalImg').src = order.photo;
+      const m = document.getElementById('photoModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      state.activePhotoOrderId = null;
+      const m = document.getElementById('photoModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openConfirm(title, desc, okLabel, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      document.getElementById('btnConfirmOk').textContent = okLabel;
+      state.pendingConfirmAction = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      state.pendingConfirmAction = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Event Listeners
+    document.getElementById('dayTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.day-tab');
+      if (!btn) return;
+      state.dayFilter = btn.dataset.day;
+      renderAll();
+    });
+
+    document.getElementById('statusTabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.status-tab');
+      if (!btn) return;
+      state.statusFilter = btn.dataset.status;
+      renderAll();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderOrders();
+    });
+
+    document.getElementById('btnOpenAddTop').addEventListener('click', () => openOrderModal());
+    document.getElementById('btnOpenAddFab').addEventListener('click', () => openOrderModal());
+    document.getElementById('btnCloseOrderModal').addEventListener('click', closeOrderModal);
+    document.getElementById('btnCancelModal').addEventListener('click', closeOrderModal);
+
+    document.getElementById('fieldTrolley').addEventListener('change', (e) => {
+      if (!document.getElementById('fieldId').value) {
+        document.getElementById('fieldTag').value = suggestNextTag(e.target.value);
+      }
+    });
+
+    document.getElementById('presetRates').addEventListener('click', (e) => {
+      const btn = e.target.closest('.rate-btn');
+      if (!btn) return;
+      document.getElementById('fieldTotal').value = btn.dataset.price;
+      const itemField = document.getElementById('fieldItem');
+      if (!itemField.value.trim()) {
+        itemField.value = btn.dataset.cat;
+      }
+    });
+
+    document.getElementById('btnPayFull').addEventListener('click', () => {
+      document.getElementById('fieldPaid').value = document.getElementById('fieldTotal').value || 0;
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('fieldId').value;
+      const total = Math.max(0, parseInt(document.getElementById('fieldTotal').value, 10) || 0);
+      const paid = Math.max(0, parseInt(document.getElementById('fieldPaid').value, 10) || 0);
+      const status = document.getElementById('fieldStatus').value;
+      const payload = {
+        id: id || ('ord-' + Date.now()),
+        day: document.getElementById('fieldDay').value,
+        name: document.getElementById('fieldName').value.trim(),
+        phone: document.getElementById('fieldPhone').value.trim(),
+        item: document.getElementById('fieldItem').value.trim(),
+        trolley: document.getElementById('fieldTrolley').value,
+        tag: document.getElementById('fieldTag').value.trim().toUpperCase(),
+        total,
+        paid,
+        status,
+        photo: state.draftPhoto || '',
+        createdAt: nowStamp(),
+        storedAt: status === 'stored' || status === 'picked_up' ? nowStamp() : '',
+        pickedAt: status === 'picked_up' ? nowStamp() : ''
+      };
+
+      if (id) {
+        const idx = state.orders.findIndex((o) => o.id === id);
+        if (idx !== -1) {
+          payload.createdAt = state.orders[idx].createdAt || payload.createdAt;
+          if (state.orders[idx].storedAt) payload.storedAt = state.orders[idx].storedAt;
+          if (state.orders[idx].pickedAt) payload.pickedAt = state.orders[idx].pickedAt;
+          state.orders[idx] = payload;
+        }
+        showToast('Data diperbarui');
+      } else {
+        state.orders.unshift(payload);
+        const dayStats = getDaySlotStats(payload.day);
+        if (payload.status !== 'picked_up' && dayStats.used > dayStats.cap) {
+          showToast(`Titipan ditambahkan (Perhatian: slot ${payload.day} penuh!)`);
+        } else {
+          showToast(`Titipan ditambahkan · Sisa slot ${payload.day}: ${dayStats.remaining}`);
+        }
+      }
+      saveOrders();
+      syncOrderToCloud(payload);
+      closeOrderModal();
+      renderAll();
+    });
+
+    document.getElementById('ordersList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const order = state.orders.find((o) => o.id === id);
+      if (!order) return;
+
+      if (action === 'to-stored') {
+        order.status = 'stored';
+        order.paid = order.total;
+        order.storedAt = nowStamp();
+        saveOrders();
+        syncOrderToCloud(order);
+        renderAll();
+        showToast(`${order.tag} masuk ${order.trolley} & Lunas`);
+      } else if (action === 'to-picked') {
+        order.status = 'picked_up';
+        order.pickedAt = nowStamp();
+        saveOrders();
+        syncOrderToCloud(order);
+        renderAll();
+        showToast(`${order.tag} sudah diambil`);
+      } else if (action === 'undo-picked') {
+        order.status = 'stored';
+        order.pickedAt = '';
+        saveOrders();
+        syncOrderToCloud(order);
+        renderAll();
+        showToast(`${order.tag} dikembalikan ke Dititip`);
+      } else if (action === 'quick-photo') {
+        state.quickPhotoOrderId = id;
+        const inp = document.getElementById('quickPhotoInput');
+        inp.value = '';
+        inp.click();
+      } else if (action === 'view-photo') {
+        openPhotoModal(order);
+      } else if (action === 'edit') {
+        openOrderModal(order);
+      } else if (action === 'delete') {
+        openConfirm('Hapus Titipan', `Hapus data ${order.name} (${order.tag})?`, 'Ya, Hapus', () => {
+          state.orders = state.orders.filter((o) => o.id !== id);
+          saveOrders();
+          deleteOrderFromCloud(id);
+          renderAll();
+          showToast('Data dihapus');
+        });
+      }
+    });
+
+    document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (typeof state.pendingConfirmAction === 'function') {
+        state.pendingConfirmAction();
+      }
+      closeConfirm();
+    });
+
+    // Backup modal
+    document.getElementById('btnOpenBackup').addEventListener('click', () => {
+      const m = document.getElementById('backupModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    });
+    document.getElementById('btnCloseBackup').addEventListener('click', () => {
+      const m = document.getElementById('backupModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      downloadFile('arirang-titip-backup.json', JSON.stringify(state.orders, null, 2), 'application/json');
+      showToast('File JSON didownload');
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const headers = ['Tag', 'Hari', 'Nama', 'WA', 'Troli', 'Barang', 'Tarif', 'Dibayar', 'Status', 'Masuk', 'Diambil'];
+      const rows = state.orders.map((o) => [
+        o.tag, o.day, o.name, o.phone, o.trolley, o.item, o.total, o.paid, o.status, o.storedAt, o.pickedAt
+      ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      downloadFile('arirang-titip-data.csv', [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
+      showToast('File CSV didownload');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (Array.isArray(parsed)) {
+            state.orders = parsed;
+            saveOrders();
+            renderAll();
+            showToast('Data JSON berhasil dimuat');
+            document.getElementById('backupModal').classList.add('hidden');
+            document.getElementById('backupModal').classList.remove('flex');
+          } else {
+            showToast('Format JSON tidak valid');
+          }
+        } catch (err) {
+          showToast('Gagal membaca file JSON');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btnResetSample').addEventListener('click', () => {
+      state.orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
+      saveOrders();
+      renderAll();
+      showToast('Contoh data dimuat ulang');
+    });
+
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      openConfirm('Kosongkan Semua Data', 'Semua catatan penitipan akan dihapus dari browser ini. Lanjut?', 'Kosongkan', () => {
+        state.orders = [];
+        saveOrders();
+        renderAll();
+        document.getElementById('backupModal').classList.add('hidden');
+        document.getElementById('backupModal').classList.remove('flex');
+        showToast('Semua data dikosongkan');
+      });
+    });
+
+    document.getElementById('btnOpenRates').addEventListener('click', openRatesModal);
+    document.getElementById('btnManageRatesFromOrder').addEventListener('click', openRatesModal);
+    document.getElementById('btnCloseRates').addEventListener('click', closeRatesModal);
+    document.getElementById('btnCancelRateEdit').addEventListener('click', resetRateForm);
+
+    document.getElementById('rateForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('rateFieldId').value;
+      const name = document.getElementById('rateFieldName').value.trim();
+      const price = Math.max(0, parseInt(document.getElementById('rateFieldPrice').value, 10) || 0);
+      if (!name) return;
+
+      if (id) {
+        const idx = state.rates.findIndex((r) => r.id === id);
+        if (idx !== -1) {
+          state.rates[idx] = { id, name, price };
+        }
+        showToast('Kategori tarif diperbarui');
+      } else {
+        state.rates.push({ id: 'rate-' + Date.now(), name, price });
+        showToast('Kategori tarif ditambahkan');
+      }
+      saveRates();
+      syncSettingsToCloud();
+      resetRateForm();
+      renderRatesList();
+      renderPresetRates();
+    });
+
+    document.getElementById('ratesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-rate-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.rateAction;
+      const rate = state.rates.find((r) => r.id === id);
+      if (!rate) return;
+
+      if (action === 'edit') {
+        document.getElementById('rateFieldId').value = rate.id;
+        document.getElementById('rateFieldName').value = rate.name;
+        document.getElementById('rateFieldPrice').value = rate.price;
+        document.getElementById('btnSaveRate').textContent = 'Simpan Perubahan';
+        document.getElementById('btnCancelRateEdit').classList.remove('hidden');
+      } else if (action === 'delete') {
+        openConfirm('Hapus Kategori', `Hapus kategori "${rate.name}"?`, 'Ya, Hapus', () => {
+          state.rates = state.rates.filter((r) => r.id !== id);
+          saveRates();
+          syncSettingsToCloud();
+          resetRateForm();
+          renderRatesList();
+          renderPresetRates();
+          showToast('Kategori tarif dihapus');
+        });
+      }
+    });
+
+    document.getElementById('btnResetRates').addEventListener('click', () => {
+      state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
+      saveRates();
+      resetRateForm();
+      renderRatesList();
+      renderPresetRates();
+      showToast('Tarif dikembalikan ke default');
+    });
+
+    document.getElementById('btnPickOrderPhoto').addEventListener('click', () => {
+      const inp = document.getElementById('fieldPhotoInput');
+      inp.value = '';
+      inp.click();
+    });
+
+    document.getElementById('fieldPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        state.draftPhoto = await compressImageFile(file);
+        renderOrderPhotoPreview();
+        showToast('Foto siap disimpan');
+      } catch (err) {
+        showToast('Gagal memproses foto');
+      }
+    });
+
+    document.getElementById('btnRemoveOrderPhoto').addEventListener('click', () => {
+      state.draftPhoto = '';
+      renderOrderPhotoPreview();
+    });
+
+    document.getElementById('quickPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const id = state.quickPhotoOrderId;
+      state.quickPhotoOrderId = null;
+      if (!file || !id) return;
+      const order = state.orders.find((o) => o.id === id);
+      if (!order) return;
+      try {
+        order.photo = await compressImageFile(file);
+        saveOrders();
+        syncOrderToCloud(order);
+        renderOrders();
+        showToast(`Foto ${order.tag} tersimpan`);
+      } catch (err) {
+        showToast('Gagal memproses foto');
+      }
+    });
+
+    document.getElementById('btnClosePhotoModal').addEventListener('click', closePhotoModal);
+
+    document.getElementById('btnSharePhoto').addEventListener('click', () => {
+      const order = state.orders.find((o) => o.id === state.activePhotoOrderId);
+      if (order) shareOrDownloadPhoto(order);
+    });
+
+    document.getElementById('btnDeletePhotoFromModal').addEventListener('click', () => {
+      const id = state.activePhotoOrderId;
+      const order = state.orders.find((o) => o.id === id);
+      if (!order) return;
+      openConfirm('Hapus Foto', `Hapus foto dokumentasi ${order.tag}?`, 'Ya, Hapus', () => {
+        order.photo = '';
+        saveOrders();
+        syncOrderToCloud(order);
+        closePhotoModal();
+        renderOrders();
+        showToast('Foto dihapus');
+      });
+    });
+
+    document.getElementById('btnOpenSlots').addEventListener('click', openSlotsModal);
+    document.getElementById('btnCloseSlots').addEventListener('click', closeSlotsModal);
+    document.getElementById('btnCancelSlots').addEventListener('click', closeSlotsModal);
+    document.getElementById('slotsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.slots['26 Des'] = Math.max(0, parseInt(document.getElementById('slotInput26').value, 10) || 0);
+      state.slots['27 Des'] = Math.max(0, parseInt(document.getElementById('slotInput27').value, 10) || 0);
+      state.slots['29 Des'] = Math.max(0, parseInt(document.getElementById('slotInput29').value, 10) || 0);
+      saveSlots();
+      syncSettingsToCloud();
+      closeSlotsModal();
+      renderSlotCard();
+      showToast('Kuota slot per hari diperbarui');
+    });
+
+    loadOrders();
+    loadSlots();
+    loadRates();
+    renderPresetRates();
+    renderAll();
+    initFirebaseSync();
+  </script>
+</body>
+</html>
