@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="slowpitch">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -11,38 +11,115 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root,
+    [data-theme="slowpitch"] {
+      --bg-page: #f2f7f4;
+      --brand-dark: #064e3b;
+      --brand-mid: #065f46;
+      --brand-main: #047857;
+      --brand-hover: #065f46;
+      --brand-soft: #ecfdf5;
+      --brand-soft-hover: #d1fae5;
+      --brand-border: #a7f3d0;
+      --brand-text: #065f46;
+      --brand-subtext: #a7f3d0;
+      --tag-bg: #064e3b;
+      --accent-pill-bg: #facc15;
+      --accent-pill-text: #1c1917;
+      --fab-shadow: rgba(6, 78, 59, 0.32);
+    }
+
+    [data-theme="arirang"] {
+      --bg-page: #f6f4fa;
+      --brand-dark: #2e1065;
+      --brand-mid: #4c1d95;
+      --brand-main: #6d28d9;
+      --brand-hover: #5b21b6;
+      --brand-soft: #f5f3ff;
+      --brand-soft-hover: #ede9fe;
+      --brand-border: #ddd6fe;
+      --brand-text: #4c1d95;
+      --brand-subtext: #e9d5ff;
+      --tag-bg: #2e1065;
+      --accent-pill-bg: #ffffff;
+      --accent-pill-text: #4c1d95;
+      --fab-shadow: rgba(76, 29, 149, 0.30);
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f6f4fa;
+      background-color: var(--bg-page);
       color: #181326;
       -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease;
     }
+
+    .theme-header {
+      background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-mid) 55%, var(--brand-main) 100%);
+    }
+    .theme-subtext { color: var(--brand-subtext); }
+    .theme-border { border-color: var(--brand-border); }
+    .theme-text { color: var(--brand-text); }
+    .theme-bg-main { background-color: var(--brand-main); }
+    .theme-bg-main:hover { background-color: var(--brand-hover); }
+    .theme-bg-soft { background-color: var(--brand-soft); }
+    .theme-bg-soft:hover { background-color: var(--brand-soft-hover); }
+    .theme-tag { background-color: var(--tag-bg); color: #ffffff; }
+    .theme-fab {
+      background-color: var(--brand-main);
+      box-shadow: 0 10px 22px -4px var(--fab-shadow);
+    }
+    .theme-fab:hover { background-color: var(--brand-hover); }
+    .theme-ring:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--brand-main);
+      border-color: transparent;
+    }
+
+    /* Subtle Slowpitch field diamond pattern in header */
+    [data-theme="slowpitch"] .header-pattern {
+      background-image: radial-gradient(rgba(250, 204, 21, 0.14) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen pb-24">
   <!-- Header -->
-  <header class="sticky top-0 z-30 bg-gradient-to-r from-[#2e1065] via-[#4c1d95] to-[#6d28d9] text-white shadow-md">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 theme-header header-pattern text-white shadow-md transition-colors duration-300">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white/15 text-sm font-bold">🛒</span>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">ARIRANG Titip GBK</h1>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <p class="text-[11px] text-purple-200 truncate">Tracker DP, Penitipan &amp; Pelunasan</p>
-          <span id="syncBadge" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-purple-100 shrink-0">Lokal</span>
+          <span id="headerBrandIcon" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/15 border border-white/20 shrink-0"></span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">ARIRANG Titip GBK</h1>
+              <span id="themeBadgePill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-300 text-stone-900">
+                SLOWPITCH EDITION
+              </span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <p class="text-[11px] theme-subtext truncate">Tracker DP, Penitipan &amp; Pelunasan</p>
+              <span id="syncBadge" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-white shrink-0">Lokal</span>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnToggleTheme" type="button" title="Ganti Tema Tampilan" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-bold transition">
+          <span id="themeToggleIcon">🥎</span>
+          <span id="themeToggleLabel" class="hidden xs:inline sm:inline">Slowpitch</span>
+        </button>
         <button id="btnOpenRates" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium transition">
           Tarif
         </button>
         <button id="btnOpenBackup" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium transition">
           Backup
         </button>
-        <button id="btnOpenAddTop" type="button" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white text-[#4c1d95] hover:bg-purple-50 text-xs font-bold shadow-sm transition">
+        <button id="btnOpenAddTop" type="button" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white theme-text hover:opacity-95 text-xs font-bold shadow-sm transition">
           + Tambah
         </button>
       </div>
@@ -61,56 +138,74 @@
   <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="kpiGrid">
-      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
-        <div class="text-[11px] font-medium text-slate-500">Uang Masuk</div>
+      <div class="bg-white rounded-xl p-3 border theme-border shadow-sm">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-medium text-slate-500">Uang Masuk</span>
+          <span id="kpiIconMoney" class="text-emerald-600"></span>
+        </div>
         <div class="text-base sm:text-lg font-extrabold text-emerald-600 mt-0.5" id="kpiPaid">Rp0</div>
         <div class="text-[11px] text-slate-400 mt-0.5" id="kpiRemaining">Sisa tagihan: Rp0</div>
       </div>
-      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
-        <div class="text-[11px] font-medium text-slate-500">Isi Troli A</div>
-        <div class="text-base sm:text-lg font-extrabold text-[#4c1d95] mt-0.5" id="kpiTroliA">0 tas</div>
+
+      <div class="bg-white rounded-xl p-3 border theme-border shadow-sm">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-medium text-slate-500">Isi Troli A</span>
+          <span id="kpiIconTroliA" class="theme-text"></span>
+        </div>
+        <div class="text-base sm:text-lg font-extrabold theme-text mt-0.5" id="kpiTroliA">0 tas</div>
         <div class="text-[11px] text-slate-400 mt-0.5">Sedang dititip</div>
       </div>
-      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
-        <div class="text-[11px] font-medium text-slate-500">Isi Troli B</div>
-        <div class="text-base sm:text-lg font-extrabold text-[#4c1d95] mt-0.5" id="kpiTroliB">0 tas</div>
+
+      <div class="bg-white rounded-xl p-3 border theme-border shadow-sm">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-medium text-slate-500">Isi Troli B</span>
+          <span id="kpiIconTroliB" class="theme-text"></span>
+        </div>
+        <div class="text-base sm:text-lg font-extrabold theme-text mt-0.5" id="kpiTroliB">0 tas</div>
         <div class="text-[11px] text-slate-400 mt-0.5">Sedang dititip</div>
       </div>
-      <div class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm">
-        <div class="text-[11px] font-medium text-slate-500">Total Order</div>
+
+      <div class="bg-white rounded-xl p-3 border theme-border shadow-sm">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[11px] font-medium text-slate-500">Total Order</span>
+          <span id="kpiIconTotal" class="text-amber-600"></span>
+        </div>
         <div class="text-base sm:text-lg font-extrabold text-slate-800 mt-0.5" id="kpiTotal">0</div>
         <div class="text-[11px] text-slate-400 mt-0.5" id="kpiBreakdown">0 DP · 0 Ambil</div>
       </div>
     </section>
 
     <!-- Slot Kuota Card -->
-    <section class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm space-y-2" id="slotCard">
+    <section class="bg-white rounded-xl p-3 border theme-border shadow-sm space-y-2" id="slotCard">
       <div class="flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[11px] font-medium text-slate-500" id="slotLabel">Sisa Slot Penitipan</div>
-          <div class="flex items-baseline gap-2 flex-wrap">
-            <span class="text-base font-extrabold text-[#4c1d95]" id="slotRemainingText">0 / 0</span>
-            <span class="text-[11px] text-slate-500" id="slotUsedText">(0 terpakai)</span>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="slotCardIcon" class="w-9 h-9 rounded-xl theme-bg-soft border theme-border flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div class="text-[11px] font-medium text-slate-500" id="slotLabel">Sisa Slot Penitipan</div>
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span class="text-base font-extrabold theme-text" id="slotRemainingText">0 / 0</span>
+              <span class="text-[11px] text-slate-500" id="slotUsedText">(0 terpakai)</span>
+            </div>
           </div>
         </div>
-        <button id="btnOpenSlots" type="button" class="px-3 py-1.5 rounded-lg bg-purple-50 text-[#4c1d95] border border-purple-200 text-xs font-bold hover:bg-purple-100 transition shrink-0">
+        <button id="btnOpenSlots" type="button" class="px-3 py-1.5 rounded-lg theme-bg-soft theme-text border theme-border text-xs font-bold transition shrink-0">
           Atur Slot
         </button>
       </div>
       <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-        <div id="slotProgressBar" class="h-full rounded-full bg-[#6d28d9] transition-all duration-300" style="width: 0%"></div>
+        <div id="slotProgressBar" class="h-full rounded-full theme-bg-main transition-all duration-300" style="width: 0%"></div>
       </div>
       <div id="slotPerDayPills" class="flex items-center gap-1.5 flex-wrap text-[11px]"></div>
     </section>
 
     <!-- Search & Status Filter -->
-    <section class="bg-white rounded-xl p-3 border border-purple-100 shadow-sm space-y-2.5">
+    <section class="bg-white rounded-xl p-3 border theme-border shadow-sm space-y-2.5">
       <div class="relative">
         <input
           id="searchInput"
           type="search"
           placeholder="Cari nama, kode tag (mis. A-01), atau 4 digit WA..."
-          class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring"
         />
         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
@@ -134,9 +229,9 @@
     id="btnOpenAddFab"
     type="button"
     aria-label="Tambah Penitipan"
-    class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-[#6d28d9] hover:bg-[#5b21b6] text-white font-bold text-sm shadow-lg shadow-purple-900/30 active:scale-95 transition"
+    class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-3 rounded-full theme-fab text-white font-bold text-sm active:scale-95 transition"
   >
-    <span class="text-lg leading-none">+</span>
+    <span id="fabIcon" class="inline-flex items-center"></span>
     <span>Tambah Titipan</span>
   </button>
 
@@ -144,7 +239,10 @@
   <div id="orderModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h2 id="modalTitle" class="text-base font-bold text-slate-900">Tambah Penitipan</h2>
+        <div class="flex items-center gap-2">
+          <span id="modalHeaderIcon" class="theme-text"></span>
+          <h2 id="modalTitle" class="text-base font-bold text-slate-900">Tambah Penitipan</h2>
+        </div>
         <button id="btnCloseOrderModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
       </div>
       <form id="orderForm" class="p-4 space-y-3.5">
@@ -153,7 +251,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Hari Konser</label>
-            <select id="fieldDay" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500">
+            <select id="fieldDay" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
               <option value="26 Des">Day 1 · 26 Des</option>
               <option value="27 Des">Day 2 · 27 Des</option>
               <option value="29 Des">Day 3 · 29 Des</option>
@@ -161,7 +259,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Status Awal</label>
-            <select id="fieldStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500">
+            <select id="fieldStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
               <option value="dp">1. Booking / DP</option>
               <option value="stored">2. Dititip (Hari H)</option>
               <option value="picked_up">3. Sudah Diambil</option>
@@ -172,46 +270,46 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Penitip *</label>
-            <input id="fieldName" type="text" required placeholder="cth: Nisa" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+            <input id="fieldName" type="text" required placeholder="cth: Nisa" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp *</label>
-            <input id="fieldPhone" type="tel" required placeholder="0812..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+            <input id="fieldPhone" type="tel" required placeholder="0812..." class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
           </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-semibold text-slate-600">Kategori &amp; Tarif</label>
-            <button id="btnManageRatesFromOrder" type="button" class="text-[11px] font-bold text-[#6d28d9] hover:underline">Atur Kategori &amp; Tarif</button>
+            <button id="btnManageRatesFromOrder" type="button" class="text-[11px] font-bold theme-text hover:underline">Atur Kategori &amp; Tarif</button>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2" id="presetRates"></div>
-          <input id="fieldItem" type="text" required placeholder="Detail barang, cth: Ransel hitam + payung lipat" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+          <input id="fieldItem" type="text" required placeholder="Detail barang, cth: Ransel hitam + payung lipat" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Troli</label>
-            <select id="fieldTrolley" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500">
+            <select id="fieldTrolley" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
               <option value="Troli A">Troli A</option>
               <option value="Troli B">Troli B</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Tag / Kupon *</label>
-            <input id="fieldTag" type="text" required placeholder="cth: A-01" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 uppercase focus:ring-2 focus:ring-purple-500" />
+            <input id="fieldTag" type="text" required placeholder="cth: A-01" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 uppercase theme-ring" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Total Tarif (Rp)</label>
-            <input id="fieldTotal" type="number" min="0" step="1000" required value="30000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+            <input id="fieldTotal" type="number" min="0" step="1000" required value="30000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Sudah Dibayar / DP (Rp)</label>
             <div class="flex gap-1.5">
-              <input id="fieldPaid" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+              <input id="fieldPaid" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
               <button id="btnPayFull" type="button" class="px-2.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 hover:bg-emerald-100 shrink-0">Lunas</button>
             </div>
           </div>
@@ -221,11 +319,11 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Dokumentasi Barang (Opsional)</label>
           <input id="fieldPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
           <div class="flex items-center gap-2">
-            <button id="btnPickOrderPhoto" type="button" class="px-3 py-2 rounded-xl border border-purple-200 bg-purple-50 text-[#4c1d95] text-xs font-bold hover:bg-purple-100 transition">
+            <button id="btnPickOrderPhoto" type="button" class="px-3 py-2 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition">
               📷 Ambil / Pilih Foto
             </button>
             <div id="orderPhotoPreviewWrap" class="hidden items-center gap-2">
-              <img id="orderPhotoPreviewImg" alt="Preview foto barang" class="w-12 h-12 rounded-lg object-cover border border-purple-200" />
+              <img id="orderPhotoPreviewImg" alt="Preview foto barang" class="w-12 h-12 rounded-lg object-cover border theme-border" />
               <button id="btnRemoveOrderPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
             </div>
           </div>
@@ -233,7 +331,7 @@
 
         <div class="pt-2 flex gap-2">
           <button type="button" id="btnCancelModal" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-sm font-bold shadow-sm">Simpan</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl theme-bg-main text-white text-sm font-bold shadow-sm transition">Simpan</button>
         </div>
       </form>
     </div>
@@ -258,10 +356,10 @@
         <h3 class="text-base font-bold text-slate-900">Backup &amp; Kelola Data</h3>
         <button id="btnCloseBackup" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">✕</button>
       </div>
-      <p class="text-xs text-slate-500">Data tersimpan otomatis di browser HP ini. Export JSON/CSV untuk cadangan atau kirim ke HP partner.</p>
+      <p class="text-xs text-slate-500">Data tersimpan otomatis di browser HP ini &amp; tersinkron ke Cloud. Export JSON/CSV untuk cadangan tambahan.</p>
       <div class="grid grid-cols-2 gap-2">
-        <button id="btnExportCsv" type="button" class="py-2.5 px-3 rounded-xl bg-purple-50 text-[#4c1d95] border border-purple-200 text-xs font-bold hover:bg-purple-100">Download CSV</button>
-        <button id="btnExportJson" type="button" class="py-2.5 px-3 rounded-xl bg-purple-50 text-[#4c1d95] border border-purple-200 text-xs font-bold hover:bg-purple-100">Download JSON</button>
+        <button id="btnExportCsv" type="button" class="py-2.5 px-3 rounded-xl theme-bg-soft theme-text border theme-border text-xs font-bold transition">Download CSV</button>
+        <button id="btnExportJson" type="button" class="py-2.5 px-3 rounded-xl theme-bg-soft theme-text border theme-border text-xs font-bold transition">Download JSON</button>
       </div>
       <div class="border-t border-slate-100 pt-3">
         <label class="block text-xs font-semibold text-slate-600 mb-1.5">Restore dari file JSON</label>
@@ -282,20 +380,20 @@
         <button id="btnCloseRates" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
       </div>
       <div class="p-4 space-y-4">
-        <form id="rateForm" class="bg-purple-50/70 border border-purple-100 rounded-xl p-3 space-y-2.5">
+        <form id="rateForm" class="theme-bg-soft border theme-border rounded-xl p-3 space-y-2.5">
           <input type="hidden" id="rateFieldId" />
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Kategori *</label>
-              <input id="rateFieldName" type="text" required placeholder="cth: Koper Besar" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500" />
+              <input id="rateFieldName" type="text" required placeholder="cth: Koper Besar" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tarif (Rp) *</label>
-              <input id="rateFieldPrice" type="number" min="0" step="1000" required placeholder="40000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white focus:ring-2 focus:ring-purple-500" />
+              <input id="rateFieldPrice" type="number" min="0" step="1000" required placeholder="40000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btnSaveRate" type="submit" class="flex-1 py-2 rounded-lg bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-xs font-bold transition">+ Tambah Kategori</button>
+            <button id="btnSaveRate" type="submit" class="flex-1 py-2 rounded-lg theme-bg-main text-white text-xs font-bold transition">+ Tambah Kategori</button>
             <button id="btnCancelRateEdit" type="button" class="hidden py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600">Batal</button>
           </div>
         </form>
@@ -343,19 +441,19 @@
         <p class="text-xs text-slate-500">Setiap order aktif (Booking/DP &amp; Dititip) otomatis mengurangi sisa slot di hari tersebut.</p>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Day 1 · 26 Desember 2026</label>
-          <input id="slotInput26" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+          <input id="slotInput26" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Day 2 · 27 Desember 2026</label>
-          <input id="slotInput27" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+          <input id="slotInput27" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Day 3 · 29 Desember 2026</label>
-          <input id="slotInput29" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-purple-500" />
+          <input id="slotInput29" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
         </div>
         <div class="pt-2 flex gap-2">
           <button type="button" id="btnCancelSlots" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-sm font-bold shadow-sm">Simpan Slot</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl theme-bg-main text-white text-sm font-bold shadow-sm transition">Simpan Slot</button>
         </div>
       </form>
     </div>
@@ -382,12 +480,55 @@
     const STORAGE_KEY = 'arirang_titip_gbk_v1';
     const RATES_STORAGE_KEY = 'arirang_titip_rates_v1';
     const SLOTS_STORAGE_KEY = 'arirang_titip_slots_v1';
+    const THEME_STORAGE_KEY = 'arirang_titip_theme_v1';
     const DEFAULT_SLOTS = { '26 Des': 20, '27 Des': 20, '29 Des': 20 };
 
+    // Custom Slowpitch & UI SVG Icons
+    const ICONS = {
+      softball: (cls = 'w-4 h-4') => `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="9.5" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>
+          <path d="M7.2 4.6C9.4 7.5 9.4 16.5 7.2 19.4" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M16.8 4.6C14.6 7.5 14.6 16.5 16.8 19.4" stroke="#dc2626" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M6.4 7.5L8.2 8.2M6.8 10.5L8.8 10.9M6.8 13.5L8.8 13.1M6.4 16.5L8.2 15.8" stroke="#dc2626" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M17.6 7.5L15.8 8.2M17.2 10.5L15.2 10.9M17.2 13.5L15.2 13.1M17.6 16.5L15.8 15.8" stroke="#dc2626" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>`,
+      crossedBats: (cls = 'w-5 h-5') => `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 19.5L18.5 5.5c.8-.8 2.1-.8 2.8 0 .8.8.8 2.1 0 2.8L7.3 22.3l-2.8-2.8z" fill="rgba(250,204,21,0.28)"/>
+          <path d="M19.5 19.5L5.5 5.5c-.8-.8-2.1-.8-2.8 0-.8.8-.8 2.1 0 2.8l14 14 2.8-2.8z" fill="rgba(255,255,255,0.18)"/>
+          <circle cx="12" cy="5.5" r="2.3" fill="#facc15" stroke="#dc2626" stroke-width="1.3"/>
+        </svg>`,
+      glove: (cls = 'w-4 h-4') => `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 11V6a1.5 1.5 0 0 1 3 0v4"/>
+          <path d="M10 10V5a1.5 1.5 0 0 1 3 0v5"/>
+          <path d="M13 10V6a1.5 1.5 0 0 1 3 0v5"/>
+          <path d="M16 11V8a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-2a6 6 0 0 1-6-6v-2a1.5 1.5 0 0 1 3 0v1"/>
+          <circle cx="11.5" cy="14.5" r="1.8" fill="#facc15" stroke="#dc2626" stroke-width="1.2"/>
+        </svg>`,
+      homePlate: (cls = 'w-4 h-4') => `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M5 4h14v8l-7 8-7-8V4z" fill="currentColor" fill-opacity="0.14"/>
+        </svg>`,
+      diamond: (cls = 'w-4 h-4') => `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M12 3l9 9-9 9-9-9 9-9z" fill="currentColor" fill-opacity="0.12"/>
+          <circle cx="12" cy="6.5" r="1" fill="currentColor"/>
+          <circle cx="17.5" cy="12" r="1" fill="currentColor"/>
+          <circle cx="6.5" cy="12" r="1" fill="currentColor"/>
+          <path d="M10.8 17h2.4l-1.2 1.5-1.2-1.5z" fill="currentColor"/>
+        </svg>`,
+      trolley: (cls = 'w-5 h-5') => `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+          <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 7H6"/>
+        </svg>`
+    };
+
     const DEFAULT_RATES = [
-      { id: 'rate-1', name: 'Barang Kecil', price: 15000 },
-      { id: 'rate-2', name: 'Ransel / Tote', price: 30000 },
-      { id: 'rate-3', name: 'Koper Kabin', price: 50000 }
+      { id: 'rate-1', name: 'Small', price: 15000 },
+      { id: 'rate-2', name: 'Medium', price: 30000 }
     ];
 
     const SAMPLE_ORDERS = [
@@ -411,11 +552,11 @@
         day: '26 Des',
         name: 'Dinda (Contoh)',
         phone: '085611223344',
-        item: 'Koper kabin ungu 20 inch',
+        item: 'Totebag merch + jaket',
         trolley: 'Troli B',
         tag: 'B-01',
-        total: 50000,
-        paid: 50000,
+        total: 30000,
+        paid: 30000,
         status: 'stored',
         createdAt: '2026-12-15 14:35',
         storedAt: '26 Des 16:40',
@@ -441,7 +582,7 @@
         day: '27 Des',
         name: 'Salsa (Contoh)',
         phone: '087899001122',
-        item: 'Payung panjang + tumbler',
+        item: 'Payung lipat + tumbler',
         trolley: 'Troli A',
         tag: 'A-03',
         total: 15000,
@@ -457,6 +598,7 @@
       orders: [],
       rates: [],
       slots: { '26 Des': 20, '27 Des': 20, '29 Des': 20 },
+      theme: 'slowpitch',
       dayFilter: 'all',
       statusFilter: 'all',
       search: '',
@@ -465,6 +607,56 @@
       quickPhotoOrderId: null,
       activePhotoOrderId: null
     };
+
+    function loadTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved === 'slowpitch' || saved === 'arirang') {
+          state.theme = saved;
+        }
+      } catch (e) {}
+      applyTheme(state.theme, false);
+    }
+
+    function applyTheme(themeName, persist = true) {
+      state.theme = themeName === 'arirang' ? 'arirang' : 'slowpitch';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      if (persist) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, state.theme);
+        } catch (e) {}
+      }
+
+      const isSlowpitch = state.theme === 'slowpitch';
+      document.getElementById('headerBrandIcon').innerHTML = isSlowpitch
+        ? ICONS.crossedBats('w-5 h-5 text-white')
+        : ICONS.trolley('w-4 h-4 text-white');
+
+      const pill = document.getElementById('themeBadgePill');
+      if (pill) {
+        pill.classList.toggle('hidden', !isSlowpitch);
+        pill.classList.toggle('sm:inline-flex', isSlowpitch);
+      }
+
+      document.getElementById('themeToggleIcon').textContent = isSlowpitch ? '🥎' : '💜';
+      document.getElementById('themeToggleLabel').textContent = isSlowpitch ? 'Slowpitch' : 'ARIRANG';
+
+      document.getElementById('kpiIconMoney').innerHTML = isSlowpitch ? ICONS.homePlate('w-4 h-4') : '';
+      document.getElementById('kpiIconTroliA').innerHTML = isSlowpitch ? ICONS.glove('w-4 h-4') : '';
+      document.getElementById('kpiIconTroliB').innerHTML = isSlowpitch ? ICONS.glove('w-4 h-4') : '';
+      document.getElementById('kpiIconTotal').innerHTML = isSlowpitch ? ICONS.softball('w-4 h-4') : '';
+      document.getElementById('slotCardIcon').innerHTML = isSlowpitch
+        ? ICONS.diamond('w-5 h-5 theme-text')
+        : ICONS.trolley('w-4 h-4 theme-text');
+      document.getElementById('fabIcon').innerHTML = isSlowpitch
+        ? ICONS.softball('w-4 h-4')
+        : '<span class="text-lg leading-none">+</span>';
+      document.getElementById('modalHeaderIcon').innerHTML = isSlowpitch
+        ? ICONS.softball('w-4 h-4')
+        : '';
+
+      renderAll();
+    }
 
     function loadOrders() {
       try {
@@ -568,7 +760,7 @@
         el.className = 'px-1.5 py-0.5 rounded bg-amber-400/25 text-[10px] font-bold text-amber-100 shrink-0';
       } else {
         el.textContent = 'Lokal';
-        el.className = 'px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-purple-100 shrink-0';
+        el.className = 'px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-bold text-white shrink-0';
       }
     }
 
@@ -697,7 +889,7 @@
         ? 'text-base font-extrabold text-rose-600'
         : totalRemaining <= 3
         ? 'text-base font-extrabold text-amber-600'
-        : 'text-base font-extrabold text-[#4c1d95]';
+        : 'text-base font-extrabold theme-text';
 
       document.getElementById('slotUsedText').textContent = `(${totalUsed} terpakai)`;
 
@@ -707,7 +899,7 @@
         ? 'h-full rounded-full bg-rose-500 transition-all duration-300'
         : totalRemaining <= 3
         ? 'h-full rounded-full bg-amber-500 transition-all duration-300'
-        : 'h-full rounded-full bg-[#6d28d9] transition-all duration-300';
+        : 'h-full rounded-full theme-bg-main transition-all duration-300';
 
       const pillsEl = document.getElementById('slotPerDayPills');
       pillsEl.innerHTML = ['26 Des', '27 Des', '29 Des'].map((d) => {
@@ -771,8 +963,8 @@
         return;
       }
       container.innerHTML = state.rates.map((r) => `
-        <button type="button" data-cat="${escapeHtml(r.name)}" data-price="${Number(r.price) || 0}" class="rate-btn px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:border-purple-400 hover:bg-purple-50/50 transition text-left truncate">
-          ${escapeHtml(r.name)} · <span class="font-bold text-[#4c1d95]">${formatShortRp(r.price)}</span>
+        <button type="button" data-cat="${escapeHtml(r.name)}" data-price="${Number(r.price) || 0}" class="rate-btn px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-50 transition text-left truncate">
+          ${escapeHtml(r.name)} · <span class="font-bold theme-text">${formatShortRp(r.price)}</span>
         </button>
       `).join('');
     }
@@ -787,7 +979,7 @@
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</div>
-            <div class="text-[11px] font-semibold text-[#6d28d9]">${formatRp(r.price)}</div>
+            <div class="text-[11px] font-semibold theme-text">${formatRp(r.price)}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-rate-action="edit" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
@@ -851,8 +1043,9 @@
       const statusText = sisa > 0
         ? `DP ${formatRp(o.paid)} / Sisa pelunasan ${formatRp(sisa)} saat hari H`
         : `Lunas (${formatRp(o.total)})`;
+      const iconEmoji = state.theme === 'slowpitch' ? '🥎' : '💜';
       const msg = [
-        `Halo ${o.name}, titipan barang kamu untuk Konser BTS GBK sudah tercatat ya! 💜`,
+        `Halo ${o.name}, titipan barang kamu untuk Konser BTS GBK sudah tercatat ya! ${iconEmoji}`,
         '',
         `📌 Kode Tag: ${o.tag} (${o.trolley})`,
         `📅 Tanggal: ${formatDayFull(o.day)}`,
@@ -862,7 +1055,7 @@
         'Ketentuan singkat:',
         '• Tunjukkan chat ini saat drop-off di titik temu untuk ambil kupon fisik.',
         '• Tidak menerima barang berharga (uang tunai, perhiasan, laptop/kamera mahal).',
-        '• Batas pengambilan maksimal 1 jam setelah konser selesai ya.',
+        '• Batas pengambilan maksimal 1 jam setelah konser selesai ya (denda hilang tag Rp15.000).',
         '',
         'Sampai ketemu di GBK! 🙌'
       ].join('\n');
@@ -899,17 +1092,22 @@
     }
 
     function renderTabs() {
+      const isSlowpitch = state.theme === 'slowpitch';
       document.querySelectorAll('.day-tab').forEach((btn) => {
         const active = btn.dataset.day === state.dayFilter;
-        btn.className = active
-          ? 'day-tab px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-white text-[#4c1d95] shadow-sm transition'
-          : 'day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/15 text-purple-100 hover:bg-white/25 transition';
+        if (active) {
+          btn.className = isSlowpitch
+            ? 'day-tab px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap bg-amber-300 text-stone-900 shadow-sm transition'
+            : 'day-tab px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap bg-white text-[#4c1d95] shadow-sm transition';
+        } else {
+          btn.className = 'day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/15 text-white/90 hover:bg-white/25 transition';
+        }
       });
 
       document.querySelectorAll('.status-tab').forEach((btn) => {
         const active = btn.dataset.status === state.statusFilter;
         btn.className = active
-          ? 'status-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-[#4c1d95] text-white shadow-sm transition'
+          ? 'status-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap theme-bg-main text-white shadow-sm transition'
           : 'status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
       });
     }
@@ -934,11 +1132,12 @@
     function renderOrders() {
       const container = document.getElementById('ordersList');
       const list = getFilteredOrders();
+      const isSlowpitch = state.theme === 'slowpitch';
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-purple-200">
-            <div class="text-2xl mb-1">🎒</div>
+          <div class="bg-white rounded-2xl p-8 text-center border border-dashed theme-border">
+            <div class="flex justify-center mb-2">${isSlowpitch ? ICONS.softball('w-9 h-9') : '<span class="text-2xl">🎒</span>'}</div>
             <div class="text-sm font-bold text-slate-700">Belum ada data di filter ini</div>
             <div class="text-xs text-slate-400 mt-1">Tap "+ Tambah Titipan" di kanan bawah untuk catat booking atau penitipan baru.</div>
           </div>
@@ -948,7 +1147,7 @@
 
       const statusBadge = {
         dp: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">1. Booking / DP</span>',
-        stored: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-[#4c1d95]">2. Dititip</span>',
+        stored: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold theme-bg-soft theme-text border theme-border">2. Dititip</span>',
         picked_up: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">3. Diambil</span>'
       };
 
@@ -958,7 +1157,7 @@
 
         let actionBtn = '';
         if (o.status === 'dp') {
-          actionBtn = `<button type="button" data-action="to-stored" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-xs font-bold transition">Terima Barang &amp; Lunasi</button>`;
+          actionBtn = `<button type="button" data-action="to-stored" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl theme-bg-main text-white text-xs font-bold transition">Terima Barang &amp; Lunasi</button>`;
         } else if (o.status === 'stored') {
           actionBtn = `<button type="button" data-action="to-picked" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Serahkan &amp; Selesai</button>`;
         } else {
@@ -971,11 +1170,15 @@
           ? `Masuk: ${escapeHtml(o.storedAt)}`
           : `Order: ${escapeHtml(o.createdAt || '-')}`;
 
+        const tagIcon = isSlowpitch
+          ? `<span class="inline-block w-2 h-2 rounded-full bg-amber-300 mr-1"></span>`
+          : '';
+
         return `
-          <article class="bg-white rounded-2xl p-3.5 border border-purple-100 shadow-sm space-y-2.5">
+          <article class="bg-white rounded-2xl p-3.5 border theme-border shadow-sm space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="px-2.5 py-1 rounded-lg bg-[#2e1065] text-white text-xs font-extrabold tracking-wide shrink-0">${escapeHtml(o.tag)}</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg theme-tag text-xs font-extrabold tracking-wide shrink-0">${tagIcon}${escapeHtml(o.tag)}</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.name)}</span>
@@ -989,7 +1192,7 @@
 
             <div class="flex items-center justify-between gap-2.5 text-xs text-slate-700 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
               <div class="min-w-0 flex-1">${escapeHtml(o.item)}</div>
-              ${o.photo ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${o.photo}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border border-purple-200 group-hover:opacity-90" /></button>` : ''}
+              ${o.photo ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${o.photo}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border theme-border group-hover:opacity-90" /></button>` : ''}
             </div>
 
             <div class="flex items-center justify-between text-xs pt-0.5">
@@ -1007,7 +1210,7 @@
 
             <div class="flex items-center flex-wrap gap-2 pt-1">
               ${actionBtn}
-              <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-purple-200 bg-purple-50 text-[#4c1d95] text-xs font-bold hover:bg-purple-100 transition whitespace-nowrap">📷 ${o.photo ? 'Ganti Foto' : 'Foto'}</button>
+              <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">📷 ${o.photo ? 'Ganti Foto' : 'Foto'}</button>
               ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">Kirim Tag WA</a>` : ''}
               <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50">Edit</button>
               <button type="button" data-action="delete" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Hapus</button>
@@ -1123,372 +1326,8 @@
       URL.revokeObjectURL(url);
     }
 
-    // Event Listeners
-    document.getElementById('dayTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.day-tab');
-      if (!btn) return;
-      state.dayFilter = btn.dataset.day;
-      renderAll();
-    });
-
-    document.getElementById('statusTabs').addEventListener('click', (e) => {
-      const btn = e.target.closest('.status-tab');
-      if (!btn) return;
-      state.statusFilter = btn.dataset.status;
-      renderAll();
-    });
-
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      state.search = e.target.value;
-      renderOrders();
-    });
-
-    document.getElementById('btnOpenAddTop').addEventListener('click', () => openOrderModal());
-    document.getElementById('btnOpenAddFab').addEventListener('click', () => openOrderModal());
-    document.getElementById('btnCloseOrderModal').addEventListener('click', closeOrderModal);
-    document.getElementById('btnCancelModal').addEventListener('click', closeOrderModal);
-
-    document.getElementById('fieldTrolley').addEventListener('change', (e) => {
-      if (!document.getElementById('fieldId').value) {
-        document.getElementById('fieldTag').value = suggestNextTag(e.target.value);
-      }
-    });
-
-    document.getElementById('presetRates').addEventListener('click', (e) => {
-      const btn = e.target.closest('.rate-btn');
-      if (!btn) return;
-      document.getElementById('fieldTotal').value = btn.dataset.price;
-      const itemField = document.getElementById('fieldItem');
-      if (!itemField.value.trim()) {
-        itemField.value = btn.dataset.cat;
-      }
-    });
-
-    document.getElementById('btnPayFull').addEventListener('click', () => {
-      document.getElementById('fieldPaid').value = document.getElementById('fieldTotal').value || 0;
-    });
-
-    document.getElementById('orderForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('fieldId').value;
-      const total = Math.max(0, parseInt(document.getElementById('fieldTotal').value, 10) || 0);
-      const paid = Math.max(0, parseInt(document.getElementById('fieldPaid').value, 10) || 0);
-      const status = document.getElementById('fieldStatus').value;
-      const payload = {
-        id: id || ('ord-' + Date.now()),
-        day: document.getElementById('fieldDay').value,
-        name: document.getElementById('fieldName').value.trim(),
-        phone: document.getElementById('fieldPhone').value.trim(),
-        item: document.getElementById('fieldItem').value.trim(),
-        trolley: document.getElementById('fieldTrolley').value,
-        tag: document.getElementById('fieldTag').value.trim().toUpperCase(),
-        total,
-        paid,
-        status,
-        photo: state.draftPhoto || '',
-        createdAt: nowStamp(),
-        storedAt: status === 'stored' || status === 'picked_up' ? nowStamp() : '',
-        pickedAt: status === 'picked_up' ? nowStamp() : ''
-      };
-
-      if (id) {
-        const idx = state.orders.findIndex((o) => o.id === id);
-        if (idx !== -1) {
-          payload.createdAt = state.orders[idx].createdAt || payload.createdAt;
-          if (state.orders[idx].storedAt) payload.storedAt = state.orders[idx].storedAt;
-          if (state.orders[idx].pickedAt) payload.pickedAt = state.orders[idx].pickedAt;
-          state.orders[idx] = payload;
-        }
-        showToast('Data diperbarui');
-      } else {
-        state.orders.unshift(payload);
-        const dayStats = getDaySlotStats(payload.day);
-        if (payload.status !== 'picked_up' && dayStats.used > dayStats.cap) {
-          showToast(`Titipan ditambahkan (Perhatian: slot ${payload.day} penuh!)`);
-        } else {
-          showToast(`Titipan ditambahkan · Sisa slot ${payload.day}: ${dayStats.remaining}`);
-        }
-      }
-      saveOrders();
-      syncOrderToCloud(payload);
-      closeOrderModal();
-      renderAll();
-    });
-
-    document.getElementById('ordersList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-action]');
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const action = btn.dataset.action;
-      const order = state.orders.find((o) => o.id === id);
-      if (!order) return;
-
-      if (action === 'to-stored') {
-        order.status = 'stored';
-        order.paid = order.total;
-        order.storedAt = nowStamp();
-        saveOrders();
-        syncOrderToCloud(order);
-        renderAll();
-        showToast(`${order.tag} masuk ${order.trolley} & Lunas`);
-      } else if (action === 'to-picked') {
-        order.status = 'picked_up';
-        order.pickedAt = nowStamp();
-        saveOrders();
-        syncOrderToCloud(order);
-        renderAll();
-        showToast(`${order.tag} sudah diambil`);
-      } else if (action === 'undo-picked') {
-        order.status = 'stored';
-        order.pickedAt = '';
-        saveOrders();
-        syncOrderToCloud(order);
-        renderAll();
-        showToast(`${order.tag} dikembalikan ke Dititip`);
-      } else if (action === 'quick-photo') {
-        state.quickPhotoOrderId = id;
-        const inp = document.getElementById('quickPhotoInput');
-        inp.value = '';
-        inp.click();
-      } else if (action === 'view-photo') {
-        openPhotoModal(order);
-      } else if (action === 'edit') {
-        openOrderModal(order);
-      } else if (action === 'delete') {
-        openConfirm('Hapus Titipan', `Hapus data ${order.name} (${order.tag})?`, 'Ya, Hapus', () => {
-          state.orders = state.orders.filter((o) => o.id !== id);
-          saveOrders();
-          deleteOrderFromCloud(id);
-          renderAll();
-          showToast('Data dihapus');
-        });
-      }
-    });
-
-    document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
-    document.getElementById('btnConfirmOk').addEventListener('click', () => {
-      if (typeof state.pendingConfirmAction === 'function') {
-        state.pendingConfirmAction();
-      }
-      closeConfirm();
-    });
-
-    // Backup modal
-    document.getElementById('btnOpenBackup').addEventListener('click', () => {
-      const m = document.getElementById('backupModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    });
-    document.getElementById('btnCloseBackup').addEventListener('click', () => {
-      const m = document.getElementById('backupModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    });
-
-    document.getElementById('btnExportJson').addEventListener('click', () => {
-      downloadFile('arirang-titip-backup.json', JSON.stringify(state.orders, null, 2), 'application/json');
-      showToast('File JSON didownload');
-    });
-
-    document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const headers = ['Tag', 'Hari', 'Nama', 'WA', 'Troli', 'Barang', 'Tarif', 'Dibayar', 'Status', 'Masuk', 'Diambil'];
-      const rows = state.orders.map((o) => [
-        o.tag, o.day, o.name, o.phone, o.trolley, o.item, o.total, o.paid, o.status, o.storedAt, o.pickedAt
-      ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
-      downloadFile('arirang-titip-data.csv', [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
-      showToast('File CSV didownload');
-    });
-
-    document.getElementById('importJsonInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (Array.isArray(parsed)) {
-            state.orders = parsed;
-            saveOrders();
-            renderAll();
-            showToast('Data JSON berhasil dimuat');
-            document.getElementById('backupModal').classList.add('hidden');
-            document.getElementById('backupModal').classList.remove('flex');
-          } else {
-            showToast('Format JSON tidak valid');
-          }
-        } catch (err) {
-          showToast('Gagal membaca file JSON');
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById('btnResetSample').addEventListener('click', () => {
-      state.orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
-      saveOrders();
-      renderAll();
-      showToast('Contoh data dimuat ulang');
-    });
-
-    document.getElementById('btnClearAll').addEventListener('click', () => {
-      openConfirm('Kosongkan Semua Data', 'Semua catatan penitipan akan dihapus dari browser ini. Lanjut?', 'Kosongkan', () => {
-        state.orders = [];
-        saveOrders();
-        renderAll();
-        document.getElementById('backupModal').classList.add('hidden');
-        document.getElementById('backupModal').classList.remove('flex');
-        showToast('Semua data dikosongkan');
-      });
-    });
-
-    document.getElementById('btnOpenRates').addEventListener('click', openRatesModal);
-    document.getElementById('btnManageRatesFromOrder').addEventListener('click', openRatesModal);
-    document.getElementById('btnCloseRates').addEventListener('click', closeRatesModal);
-    document.getElementById('btnCancelRateEdit').addEventListener('click', resetRateForm);
-
-    document.getElementById('rateForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = document.getElementById('rateFieldId').value;
-      const name = document.getElementById('rateFieldName').value.trim();
-      const price = Math.max(0, parseInt(document.getElementById('rateFieldPrice').value, 10) || 0);
-      if (!name) return;
-
-      if (id) {
-        const idx = state.rates.findIndex((r) => r.id === id);
-        if (idx !== -1) {
-          state.rates[idx] = { id, name, price };
-        }
-        showToast('Kategori tarif diperbarui');
-      } else {
-        state.rates.push({ id: 'rate-' + Date.now(), name, price });
-        showToast('Kategori tarif ditambahkan');
-      }
-      saveRates();
-      syncSettingsToCloud();
-      resetRateForm();
-      renderRatesList();
-      renderPresetRates();
-    });
-
-    document.getElementById('ratesList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-rate-action]');
-      if (!btn) return;
-      const id = btn.dataset.id;
-      const action = btn.dataset.rateAction;
-      const rate = state.rates.find((r) => r.id === id);
-      if (!rate) return;
-
-      if (action === 'edit') {
-        document.getElementById('rateFieldId').value = rate.id;
-        document.getElementById('rateFieldName').value = rate.name;
-        document.getElementById('rateFieldPrice').value = rate.price;
-        document.getElementById('btnSaveRate').textContent = 'Simpan Perubahan';
-        document.getElementById('btnCancelRateEdit').classList.remove('hidden');
-      } else if (action === 'delete') {
-        openConfirm('Hapus Kategori', `Hapus kategori "${rate.name}"?`, 'Ya, Hapus', () => {
-          state.rates = state.rates.filter((r) => r.id !== id);
-          saveRates();
-          syncSettingsToCloud();
-          resetRateForm();
-          renderRatesList();
-          renderPresetRates();
-          showToast('Kategori tarif dihapus');
-        });
-      }
-    });
-
-    document.getElementById('btnResetRates').addEventListener('click', () => {
-      state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
-      saveRates();
-      resetRateForm();
-      renderRatesList();
-      renderPresetRates();
-      showToast('Tarif dikembalikan ke default');
-    });
-
-    document.getElementById('btnPickOrderPhoto').addEventListener('click', () => {
-      const inp = document.getElementById('fieldPhotoInput');
-      inp.value = '';
-      inp.click();
-    });
-
-    document.getElementById('fieldPhotoInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        state.draftPhoto = await compressImageFile(file);
-        renderOrderPhotoPreview();
-        showToast('Foto siap disimpan');
-      } catch (err) {
-        showToast('Gagal memproses foto');
-      }
-    });
-
-    document.getElementById('btnRemoveOrderPhoto').addEventListener('click', () => {
-      state.draftPhoto = '';
-      renderOrderPhotoPreview();
-    });
-
-    document.getElementById('quickPhotoInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      const id = state.quickPhotoOrderId;
-      state.quickPhotoOrderId = null;
-      if (!file || !id) return;
-      const order = state.orders.find((o) => o.id === id);
-      if (!order) return;
-      try {
-        order.photo = await compressImageFile(file);
-        saveOrders();
-        syncOrderToCloud(order);
-        renderOrders();
-        showToast(`Foto ${order.tag} tersimpan`);
-      } catch (err) {
-        showToast('Gagal memproses foto');
-      }
-    });
-
-    document.getElementById('btnClosePhotoModal').addEventListener('click', closePhotoModal);
-
-    document.getElementById('btnSharePhoto').addEventListener('click', () => {
-      const order = state.orders.find((o) => o.id === state.activePhotoOrderId);
-      if (order) shareOrDownloadPhoto(order);
-    });
-
-    document.getElementById('btnDeletePhotoFromModal').addEventListener('click', () => {
-      const id = state.activePhotoOrderId;
-      const order = state.orders.find((o) => o.id === id);
-      if (!order) return;
-      openConfirm('Hapus Foto', `Hapus foto dokumentasi ${order.tag}?`, 'Ya, Hapus', () => {
-        order.photo = '';
-        saveOrders();
-        syncOrderToCloud(order);
-        closePhotoModal();
-        renderOrders();
-        showToast('Foto dihapus');
-      });
-    });
-
-    document.getElementById('btnOpenSlots').addEventListener('click', openSlotsModal);
-    document.getElementById('btnCloseSlots').addEventListener('click', closeSlotsModal);
-    document.getElementById('btnCancelSlots').addEventListener('click', closeSlotsModal);
-    document.getElementById('slotsForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      state.slots['26 Des'] = Math.max(0, parseInt(document.getElementById('slotInput26').value, 10) || 0);
-      state.slots['27 Des'] = Math.max(0, parseInt(document.getElementById('slotInput27').value, 10) || 0);
-      state.slots['29 Des'] = Math.max(0, parseInt(document.getElementById('slotInput29').value, 10) || 0);
-      saveSlots();
-      syncSettingsToCloud();
-      closeSlotsModal();
-      renderSlotCard();
-      showToast('Kuota slot per hari diperbarui');
-    });
-
-    loadOrders();
-    loadSlots();
-    loadRates();
-    renderPresetRates();
-    renderAll();
-    initFirebaseSync();
-  </script>
-</body>
-</html>
+    // Theme Switcher Listener
+    document.getElementById('btnToggleTheme').addEventListener('click', () => {
+      const next = state.theme === 'slowpitch' ? 'arirang' : 'slowpitch';
+      applyTheme(next, true);
+      showToast(next === 'slowpitch' ? '🥎 Tema Slowpitch GBK aktif' : '💜 Tema ARIRANG aktif
