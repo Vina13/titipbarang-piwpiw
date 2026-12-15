@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ARIRANG Titip — Tracker Penitipan Barang GBK</title>
+  <title>FINGTULS Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Firebase SDK (App, Firestore & Analytics) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -77,10 +77,10 @@
           </span>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">ARIRANG Titip GBK</h1>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">TITIFINGTULS Tracker</h1>
             </div>
             <div class="flex items-center gap-1.5 mt-0.5">
-              <p class="text-[11px] font-medium theme-subtext truncate">Tracker DP, Penitipan &amp; Pelunasan</p>
+              <p class="text-[11px] font-medium theme-subtext truncate">Tracker Penitipan Barang by Fingtuls</p>
               <span id="syncBadge" class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold text-white shrink-0">Menghubungkan...</span>
             </div>
           </div>
@@ -88,6 +88,9 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnOpenTrolleys" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition">
+          Troli
+        </button>
         <button id="btnOpenRates" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition">
           Tarif
         </button>
@@ -121,28 +124,61 @@
         <div class="text-[11px] font-medium text-slate-500 mt-0.5" id="kpiRemaining">Sisa tagihan: Rp0</div>
       </div>
 
-      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm">
+      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm col-span-2 sm:col-span-2">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[11px] font-semibold text-slate-600">Isi Troli A</span>
+          <span class="text-[11px] font-semibold text-slate-600">Isi Troli Aktif (Sedang Dititip)</span>
+          <button type="button" id="btnKpiManageTrolleys" class="text-[11px] font-bold theme-text hover:underline">+ Master Troli</button>
         </div>
-        <div class="text-base sm:text-lg font-extrabold theme-text mt-0.5" id="kpiTroliA">0 tas</div>
-        <div class="text-[11px] font-medium text-slate-500 mt-0.5">Sedang dititip</div>
+        <div id="kpiTrolleysWrap" class="mt-1 flex items-center gap-2 flex-wrap"></div>
       </div>
 
-      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-[11px] font-semibold text-slate-600">Isi Troli B</span>
-        </div>
-        <div class="text-base sm:text-lg font-extrabold theme-text mt-0.5" id="kpiTroliB">0 tas</div>
-        <div class="text-[11px] font-medium text-slate-500 mt-0.5">Sedang dititip</div>
-      </div>
-
-      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm">
+      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm col-span-2 sm:col-span-1">
         <div class="flex items-center justify-between gap-1">
           <span class="text-[11px] font-semibold text-slate-600">Total Order</span>
         </div>
         <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5" id="kpiTotal">0</div>
         <div class="text-[11px] font-medium text-slate-500 mt-0.5" id="kpiBreakdown">0 DP · 0 Ambil</div>
+      </div>
+    </section>
+
+    <!-- Waktu Konser & Hitung Telat Card -->
+    <section class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm space-y-2.5" id="concertTimerCard">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-extrabold text-slate-900" id="concertTimerTitle">⏱️ Waktu Konser &amp; Batas Ambil</span>
+            <span id="concertStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-[#4c1d95]">Menunggu Konser</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-0.5" id="concertScheduleInfo">Start: 19:00 · Selesai: 22:00 · Batas ambil: 23:00 (Telat +Rp15.000)</p>
+        </div>
+        <button id="btnOpenSchedule" type="button" class="px-2.5 py-1.5 rounded-lg theme-bg-soft theme-text border theme-border text-xs font-bold transition shrink-0">
+          Atur Jam
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-200/70">
+        <div>
+          <div class="text-[10px] font-semibold text-slate-500">Start Konser</div>
+          <div class="text-sm font-extrabold text-slate-900" id="timerStartDisplay">19:00</div>
+        </div>
+        <div class="border-x border-slate-200">
+          <div class="text-[10px] font-semibold text-slate-500">Selesai Konser</div>
+          <div class="text-sm font-extrabold text-slate-900" id="timerEndDisplay">22:00</div>
+        </div>
+        <div>
+          <div class="text-[10px] font-semibold text-slate-500" id="timerCountdownLabel">Hitung Waktu</div>
+          <div class="text-sm font-extrabold theme-text" id="timerCountdownDisplay">--:--:--</div>
+        </div>
+      </div>
+
+      <div id="lateUsersBar" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-rose-800" id="lateUsersSummary">⚠️ 0 user telat ambil (+Denda Rp15.000)</span>
+          <button type="button" id="btnFilterLateUsers" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 shrink-0">
+            Lihat Daftar
+          </button>
+        </div>
+        <div id="lateUsersNames" class="text-[11px] text-rose-700 mt-1 font-medium"></div>
       </div>
     </section>
 
@@ -191,9 +227,9 @@
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="statusTabs">
         <button type="button" data-status="all" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Semua</button>
         <button type="button" data-status="dp" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">1. Booking / DP</button>
-        <button type="button" data-status="stored" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">2. Dititip (Lunas)</button>
-        <button type="button" data-status="picked_up" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">3. Sudah Diambil</button>
-        <button type="button" data-status="lost_tag" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">⚠️ Tag Hilang</button>
+        <button type="button" data-status="stored" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">2. Barang Dititip</button>
+        <button type="button" data-status="picked_up" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">3. Selesai</button>
+        <button type="button" data-status="late_pickup" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">⏰ Telat Ambil (&gt;1 Jam)</button>
       </div>
     </section>
 
@@ -237,8 +273,8 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1">Status Awal</label>
             <select id="fieldStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
               <option value="dp">1. Booking / DP</option>
-              <option value="stored">2. Dititip (Hari H)</option>
-              <option value="picked_up">3. Sudah Diambil</option>
+              <option value="stored">2. Barang Dititip</option>
+              <option value="picked_up">3. Selesai (Diambil)</option>
             </select>
           </div>
         </div>
@@ -256,20 +292,21 @@
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-semibold text-slate-600">Kategori &amp; Tarif</label>
-            <button id="btnManageRatesFromOrder" type="button" class="text-[11px] font-bold theme-text hover:underline">Atur Kategori &amp; Tarif</button>
+            <label class="text-xs font-semibold text-slate-600">Pilih Jumlah Item Barang (Besar / Kecil)</label>
+            <button id="btnManageRatesFromOrder" type="button" class="text-[11px] font-bold theme-text hover:underline">Atur Master Tarif</button>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-2" id="presetRates"></div>
-          <input id="fieldItem" type="text" required placeholder="Detail barang, cth: Ransel hitam + payung lipat" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
+          <div class="space-y-1.5 mb-2.5" id="presetRates"></div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Barang yang Dititip *</label>
+          <input id="fieldItem" type="text" required placeholder="Detail barang, cth: 1 Koper kabin hitam + 2 ransel kecil" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Troli</label>
-            <select id="fieldTrolley" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
-              <option value="Troli A">Troli A</option>
-              <option value="Troli B">Troli B</option>
-            </select>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-600">Pilih Troli</label>
+              <button id="btnManageTrolleysFromOrder" type="button" class="text-[11px] font-bold theme-text hover:underline">+ Troli</button>
+            </div>
+            <select id="fieldTrolley" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Kode Tag / Kupon *</label>
@@ -305,40 +342,40 @@
           </div>
         </div>
 
-        <!-- Denda Tag Hilang Section -->
-        <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3 space-y-2.5">
+        <!-- Denda Telat Ambil (> 1 Jam Selesai Konser) Section -->
+        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2.5">
           <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
             <div class="flex items-center gap-2">
-              <input id="fieldLostTag" type="checkbox" class="w-4 h-4 rounded accent-rose-600" />
-              <span class="text-xs font-bold text-rose-800">⚠️ Tag / Kupon Barang Hilang (Kena Denda)</span>
+              <input id="fieldLatePickup" type="checkbox" class="w-4 h-4 rounded accent-amber-600" />
+              <span class="text-xs font-bold text-amber-900">⏰ Lewat 1 Jam Selesai Konser (Denda Rp15.000)</span>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Denda</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Denda Telat</span>
           </label>
 
-          <div id="lostTagFields" class="hidden space-y-2.5 pt-1 border-t border-rose-200/70">
+          <div id="lateFineFields" class="hidden space-y-2.5 pt-1 border-t border-amber-200/80">
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-semibold text-rose-900 mb-1">Nominal Denda (Rp)</label>
-                <input id="fieldFineAmount" type="number" min="0" step="1000" value="15000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-rose-200 bg-white focus:ring-2 focus:ring-rose-500" />
+                <label class="block text-[11px] font-semibold text-amber-950 mb-1">Nominal Denda (Rp)</label>
+                <input id="fieldLateFineAmount" type="number" min="0" step="1000" value="15000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-amber-200 bg-white focus:ring-2 focus:ring-amber-500" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-rose-900 mb-1">Denda Dibayar (Rp)</label>
+                <label class="block text-[11px] font-semibold text-amber-950 mb-1">Denda Dibayar (Rp)</label>
                 <div class="flex gap-1">
-                  <input id="fieldFinePaid" type="number" min="0" step="1000" value="0" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-rose-200 bg-white focus:ring-2 focus:ring-rose-500" />
-                  <button id="btnPayFineFull" type="button" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 shrink-0">Lunas</button>
+                  <input id="fieldLateFinePaid" type="number" min="0" step="1000" value="0" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-amber-200 bg-white focus:ring-2 focus:ring-amber-500" />
+                  <button id="btnPayLateFineFull" type="button" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 shrink-0">Lunas</button>
                 </div>
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-semibold text-rose-900 mb-1">Foto Bukti Payment Denda (QRIS / Transfer / Cash)</label>
+              <label class="block text-[11px] font-semibold text-amber-950 mb-1">Foto Bukti Payment Denda Telat (QRIS / Transfer / Cash)</label>
               <input id="fieldFinePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
               <div class="flex items-center gap-2">
-                <button id="btnPickFinePhoto" type="button" class="px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-rose-700 text-xs font-bold hover:bg-rose-100 transition">
+                <button id="btnPickFinePhoto" type="button" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-amber-900 text-xs font-bold hover:bg-amber-100 transition">
                   📷 Foto Payment Denda
                 </button>
                 <div id="finePhotoPreviewWrap" class="hidden items-center gap-2">
-                  <img id="finePhotoPreviewImg" alt="Preview bukti bayar denda" class="w-12 h-12 rounded-lg object-cover border border-rose-300" />
+                  <img id="finePhotoPreviewImg" alt="Preview bukti bayar denda" class="w-12 h-12 rounded-lg object-cover border border-amber-300" />
                   <button id="btnRemoveFinePhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 bg-white text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
                 </div>
               </div>
@@ -354,50 +391,50 @@
     </div>
   </div>
 
-  <!-- Modal: Quick Denda Tag Hilang & Bukti Payment -->
-  <div id="lostTagModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4">
+  <!-- Modal: Quick Denda Telat Ambil (> 1 Jam Selesai Konser) & Bukti Payment -->
+  <div id="lateFineModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-xl">
-      <div class="sticky top-0 bg-rose-600 text-white px-4 py-3 flex items-center justify-between">
+      <div class="sticky top-0 bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">⚠️ Denda Tag Barang Hilang</h3>
-          <p id="lostTagModalSubtitle" class="text-[11px] text-rose-100"></p>
+          <h3 class="text-base font-bold">⏰ Denda Telat Ambil (&gt; 1 Jam Selesai Konser)</h3>
+          <p id="lateFineModalSubtitle" class="text-[11px] text-amber-100"></p>
         </div>
-        <button id="btnCloseLostTagModal" type="button" class="p-1.5 rounded-lg text-rose-100 hover:text-white hover:bg-rose-700">✕</button>
+        <button id="btnCloseLateFineModal" type="button" class="p-1.5 rounded-lg text-amber-100 hover:text-white hover:bg-amber-700">✕</button>
       </div>
-      <form id="lostTagForm" class="p-4 space-y-3.5">
-        <input type="hidden" id="ltOrderId" />
+      <form id="lateFineForm" class="p-4 space-y-3.5">
+        <input type="hidden" id="lfOrderId" />
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Denda (Rp) *</label>
-            <input id="ltFineAmount" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-rose-500" />
+            <input id="lfFineAmount" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-amber-500" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Denda Dibayar (Rp) *</label>
             <div class="flex gap-1.5">
-              <input id="ltFinePaid" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-rose-500" />
-              <button id="btnLtPayFull" type="button" class="px-2.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 hover:bg-emerald-100 shrink-0">Lunas</button>
+              <input id="lfFinePaid" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 focus:ring-2 focus:ring-amber-500" />
+              <button id="btnLfPayFull" type="button" class="px-2.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 hover:bg-emerald-100 shrink-0">Lunas</button>
             </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Bukti Payment Denda</label>
-          <input id="ltPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Bukti Payment Denda Telat</label>
+          <input id="lfPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
           <div class="flex items-center gap-3">
-            <button id="btnPickLtPhoto" type="button" class="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">
+            <button id="btnPickLfPhoto" type="button" class="px-3.5 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs font-bold hover:bg-amber-100 transition">
               📷 Ambil / Pilih Foto Payment
             </button>
-            <div id="ltPhotoPreviewWrap" class="hidden items-center gap-2">
-              <img id="ltPhotoPreviewImg" alt="Bukti payment denda" class="w-14 h-14 rounded-xl object-cover border border-rose-200" />
-              <button id="btnRemoveLtPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
+            <div id="lfPhotoPreviewWrap" class="hidden items-center gap-2">
+              <img id="lfPhotoPreviewImg" alt="Bukti payment denda telat" class="w-14 h-14 rounded-xl object-cover border border-amber-200" />
+              <button id="btnRemoveLfPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
             </div>
           </div>
         </div>
 
         <div class="pt-2 flex items-center gap-2">
-          <button type="button" id="btnClearLostTag" class="py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batalkan Denda</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm">Simpan Denda &amp; Payment</button>
+          <button type="button" id="btnClearLateFine" class="py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Bebaskan Denda</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold shadow-sm">Simpan Payment Denda</button>
         </div>
       </form>
     </div>
@@ -442,24 +479,31 @@
   <div id="ratesModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Atur Kategori &amp; Tarif</h3>
+        <h3 class="text-base font-bold text-slate-900">Master Tarif Item (Besar / Kecil)</h3>
         <button id="btnCloseRates" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
       </div>
       <div class="p-4 space-y-4">
         <form id="rateForm" class="theme-bg-soft border theme-border rounded-xl p-3 space-y-2.5">
           <input type="hidden" id="rateFieldId" />
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Kategori *</label>
-              <input id="rateFieldName" type="text" required placeholder="cth: Koper Besar" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran *</label>
+              <select id="rateFieldSize" class="w-full px-2 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
+                <option value="Kecil">Barang Kecil</option>
+                <option value="Besar">Barang Besar</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Item *</label>
+              <input id="rateFieldName" type="text" required placeholder="cth: Ransel" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tarif (Rp) *</label>
-              <input id="rateFieldPrice" type="number" min="0" step="1000" required placeholder="40000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
+              <input id="rateFieldPrice" type="number" min="0" step="1000" required placeholder="15000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btnSaveRate" type="submit" class="flex-1 py-2 rounded-lg theme-bg-main text-white text-xs font-bold transition">+ Tambah Kategori</button>
+            <button id="btnSaveRate" type="submit" class="flex-1 py-2 rounded-lg theme-bg-main text-white text-xs font-bold transition">+ Tambah Item Tarif</button>
             <button id="btnCancelRateEdit" type="button" class="hidden py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600">Batal</button>
           </div>
         </form>
@@ -470,6 +514,72 @@
           <button id="btnResetRates" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Reset ke Default</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: Master Troli -->
+  <div id="trolleysModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Master Troli Penitipan</h3>
+        <button id="btnCloseTrolleys" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <form id="trolleyForm" class="theme-bg-soft border theme-border rounded-xl p-3 space-y-2.5">
+          <input type="hidden" id="trolleyFieldId" />
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Troli *</label>
+              <input id="trolleyFieldName" type="text" required placeholder="cth: Troli C" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kode Awal Tag *</label>
+              <input id="trolleyFieldPrefix" type="text" maxlength="4" required placeholder="cth: C" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white uppercase theme-ring" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnSaveTrolley" type="submit" class="flex-1 py-2 rounded-lg theme-bg-main text-white text-xs font-bold transition">+ Tambah Troli</button>
+            <button id="btnCancelTrolleyEdit" type="button" class="hidden py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600">Batal</button>
+          </div>
+        </form>
+
+        <div id="trolleysList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Atur Jam Konser -->
+  <div id="scheduleModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Atur Waktu Konser</h3>
+        <button id="btnCloseSchedule" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <form id="scheduleForm" class="p-4 space-y-3">
+        <p class="text-xs text-slate-500">User yang belum mengambil barang lebih dari <strong>1 jam</strong> setelah jam selesai konser otomatis terdeteksi telat &amp; dikenakan denda <strong>Rp15.000</strong>.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Hari Konser</label>
+          <select id="schedDaySelect" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
+            <option value="26 Des">Day 1 · 26 Desember 2026</option>
+            <option value="27 Des">Day 2 · 27 Desember 2026</option>
+            <option value="29 Des">Day 3 · 29 Desember 2026</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Start Konser</label>
+            <input id="schedStartInput" type="time" required value="19:00" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Selesai Konser</label>
+            <input id="schedEndInput" type="time" required value="22:00" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" id="btnCancelSchedule" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl theme-bg-main text-white text-sm font-bold shadow-sm transition">Simpan Waktu</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -529,7 +639,7 @@
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
-    // Your web app's Firebase configuration
+    // Konfigurasi Firebase
     const firebaseConfig = {
       apiKey: "AIzaSyA7DuqvZLpeZXMXd2-34mWqBD8B-_30jXE",
       authDomain: "my-dream-wedding-51c4e.firebaseapp.com",
@@ -550,11 +660,25 @@
     const STORAGE_KEY = 'arirang_titip_gbk_v1';
     const RATES_STORAGE_KEY = 'arirang_titip_rates_v1';
     const SLOTS_STORAGE_KEY = 'arirang_titip_slots_v1';
+    const TROLLEYS_STORAGE_KEY = 'arirang_titip_trolleys_v1';
+    const SCHEDULE_STORAGE_KEY = 'arirang_titip_schedule_v1';
     const DEFAULT_SLOTS = { '26 Des': 20, '27 Des': 20, '29 Des': 20 };
+    const LATE_FINE_FEE = 15000;
+
+    const DEFAULT_TROLLEYS = [
+      { id: 'tr-1', name: 'Troli A', prefix: 'A' },
+      { id: 'tr-2', name: 'Troli B', prefix: 'B' }
+    ];
+
+    const DEFAULT_SCHEDULE = {
+      '26 Des': { dateIso: '2026-12-26', start: '19:00', end: '22:00' },
+      '27 Des': { dateIso: '2026-12-27', start: '19:00', end: '22:00' },
+      '29 Des': { dateIso: '2026-12-29', start: '19:00', end: '22:00' }
+    };
 
     const DEFAULT_RATES = [
-      { id: 'rate-1', name: 'Small', price: 15000 },
-      { id: 'rate-2', name: 'Medium', price: 30000 }
+      { id: 'rate-1', size: 'Kecil', name: 'Barang Kecil (Ransel / Tote)', price: 15000 },
+      { id: 'rate-2', size: 'Besar', name: 'Barang Besar (Koper / Duffel)', price: 30000 }
     ];
 
     const SAMPLE_ORDERS = [
@@ -568,14 +692,16 @@
         tag: 'A-01',
         total: 30000,
         paid: 15000,
-        lostTag: false,
-        fineAmount: 0,
-        finePaid: 0,
+        latePickup: false,
+        lateExempt: false,
+        lateFineAmount: 0,
+        lateFinePaid: 0,
         finePhoto: '',
         status: 'dp',
         createdAt: '2026-12-15 14:20',
         storedAt: '',
-        pickedAt: ''
+        pickedAt: '',
+        pickedAtIso: ''
       },
       {
         id: 'ord-2',
@@ -587,14 +713,16 @@
         tag: 'B-01',
         total: 30000,
         paid: 30000,
-        lostTag: false,
-        fineAmount: 0,
-        finePaid: 0,
+        latePickup: false,
+        lateExempt: false,
+        lateFineAmount: 0,
+        lateFinePaid: 0,
         finePhoto: '',
         status: 'stored',
         createdAt: '2026-12-15 14:35',
         storedAt: '26 Des 16:40',
-        pickedAt: ''
+        pickedAt: '',
+        pickedAtIso: ''
       },
       {
         id: 'ord-3',
@@ -606,14 +734,16 @@
         tag: 'A-02',
         total: 30000,
         paid: 30000,
-        lostTag: false,
-        fineAmount: 0,
-        finePaid: 0,
+        latePickup: false,
+        lateExempt: false,
+        lateFineAmount: 0,
+        lateFinePaid: 0,
         finePhoto: '',
         status: 'stored',
         createdAt: '2026-12-15 15:00',
         storedAt: '26 Des 17:15',
-        pickedAt: ''
+        pickedAt: '',
+        pickedAtIso: ''
       },
       {
         id: 'ord-4',
@@ -625,28 +755,33 @@
         tag: 'A-03',
         total: 15000,
         paid: 15000,
-        lostTag: false,
-        fineAmount: 0,
-        finePaid: 0,
+        latePickup: false,
+        lateExempt: false,
+        lateFineAmount: 0,
+        lateFinePaid: 0,
         finePhoto: '',
         status: 'picked_up',
         createdAt: '2026-12-15 15:05',
         storedAt: '27 Des 17:00',
-        pickedAt: '27 Des 23:25'
+        pickedAt: '27 Des 23:25',
+        pickedAtIso: '2026-12-27T23:25:00'
       }
     ];
 
     let state = {
       orders: [],
       rates: [],
-      slots: { '26 Des': 20, '27 Des': 20, '29 Des': 20 },
+      slots: { ...DEFAULT_SLOTS },
+      trolleys: [],
+      schedules: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+      selectedItemsQty: {},
       dayFilter: 'all',
       statusFilter: 'all',
       search: '',
       pendingConfirmAction: null,
       draftPhoto: '',
       draftFinePhoto: '',
-      ltDraftPhoto: '',
+      lfDraftPhoto: '',
       quickPhotoOrderId: null,
       activePhotoOrderId: null,
       activePhotoType: 'item'
@@ -660,6 +795,7 @@
       } catch (e) {}
     }
 
+    // --- Persistence & Cloud Sync ---
     function loadOrders() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -683,17 +819,217 @@
       }
     }
 
-    function compressImageFile(file, maxWidth = 600, quality = 0.62) {
+    function loadRates() {
+      try {
+        const raw = localStorage.getItem(RATES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            state.rates = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
+      saveRates();
+    }
+
+    function saveRates() {
+      try {
+        localStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(state.rates));
+      } catch (e) {}
+    }
+
+    function loadSlots() {
+      try {
+        const raw = localStorage.getItem(SLOTS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.slots = { ...DEFAULT_SLOTS, ...parsed };
+            return;
+          }
+        }
+      } catch (e) {}
+      state.slots = { ...DEFAULT_SLOTS };
+      saveSlots();
+    }
+
+    function saveSlots() {
+      try {
+        localStorage.setItem(SLOTS_STORAGE_KEY, JSON.stringify(state.slots));
+      } catch (e) {}
+    }
+
+    function loadTrolleys() {
+      try {
+        const raw = localStorage.getItem(TROLLEYS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            state.trolleys = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      state.trolleys = JSON.parse(JSON.stringify(DEFAULT_TROLLEYS));
+      saveTrolleys();
+    }
+
+    function saveTrolleys() {
+      try {
+        localStorage.setItem(TROLLEYS_STORAGE_KEY, JSON.stringify(state.trolleys));
+      } catch (e) {}
+    }
+
+    function loadSchedules() {
+      try {
+        const raw = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.schedules = { ...JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)), ...parsed };
+            return;
+          }
+        }
+      } catch (e) {}
+      state.schedules = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+      saveSchedules();
+    }
+
+    function saveSchedules() {
+      try {
+        localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(state.schedules));
+      } catch (e) {}
+    }
+
+    function setSyncStatus(status) {
+      const el = document.getElementById('syncBadge');
+      if (!el) return;
+      if (status === 'online') {
+        el.textContent = 'Firebase Sync';
+        el.className = 'px-2 py-0.5 rounded-full bg-emerald-400/25 text-[10px] font-extrabold text-emerald-100 shrink-0';
+      } else if (status === 'error') {
+        el.textContent = 'Offline / Lokal';
+        el.className = 'px-2 py-0.5 rounded-full bg-amber-400/25 text-[10px] font-extrabold text-amber-100 shrink-0';
+      } else {
+        el.textContent = 'Menghubungkan...';
+        el.className = 'px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold text-white shrink-0';
+      }
+    }
+
+    function initFirebaseSync() {
+      try {
+        if (!window.firebase) {
+          setSyncStatus('error');
+          return;
+        }
+        app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        if (typeof firebase.analytics === 'function') {
+          analytics = firebase.analytics();
+        }
+
+        db.collection(ORDERS_COL).onSnapshot(
+          (snap) => {
+            setSyncStatus('online');
+            if (!snap.empty) {
+              const cloudOrders = [];
+              snap.forEach((doc) => cloudOrders.push({ id: doc.id, ...doc.data() }));
+              cloudOrders.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+              state.orders = cloudOrders;
+              saveOrders();
+              renderAll();
+            }
+          },
+          () => setSyncStatus('error')
+        );
+
+        db.collection(SETTINGS_COL).doc(SETTINGS_DOC).onSnapshot(
+          (doc) => {
+            if (!doc.exists) return;
+            const d = doc.data() || {};
+            if (Array.isArray(d.rates) && d.rates.length) {
+              state.rates = d.rates;
+              saveRates();
+              renderPresetRates();
+            }
+            if (d.slots && typeof d.slots === 'object') {
+              state.slots = { ...DEFAULT_SLOTS, ...d.slots };
+              saveSlots();
+              renderSlotCard();
+            }
+            if (Array.isArray(d.trolleys) && d.trolleys.length) {
+              state.trolleys = d.trolleys;
+              saveTrolleys();
+              renderTrolleySelectOptions();
+              renderKpis();
+            }
+            if (d.schedules && typeof d.schedules === 'object') {
+              state.schedules = { ...JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)), ...d.schedules };
+              saveSchedules();
+              renderConcertTimer();
+            }
+          },
+          () => {}
+        );
+      } catch (e) {
+        setSyncStatus('error');
+      }
+    }
+
+    function syncOrderToCloud(order) {
+      if (!db || !order || !order.id) return;
+      db.collection(ORDERS_COL).doc(order.id).set(order, { merge: true }).catch(() => {});
+    }
+
+    function deleteOrderFromCloud(id) {
+      if (!db || !id) return;
+      db.collection(ORDERS_COL).doc(id).delete().catch(() => {});
+    }
+
+    function replaceAllOrdersInCloud(list) {
+      if (!db) return;
+      db.collection(ORDERS_COL).get().then((snap) => {
+        const batch = db.batch();
+        snap.forEach((doc) => batch.delete(doc.ref));
+        list.forEach((o) => {
+          if (o && o.id) batch.set(db.collection(ORDERS_COL).doc(o.id), o);
+        });
+        return batch.commit();
+      }).catch(() => {});
+    }
+
+    function syncSettingsToCloud() {
+      if (!db) return;
+      db.collection(SETTINGS_COL).doc(SETTINGS_DOC).set({
+        rates: state.rates,
+        slots: state.slots,
+        trolleys: state.trolleys,
+        schedules: state.schedules
+      }, { merge: true }).catch(() => {});
+    }
+
+    // --- Image Utilities ---
+    function compressImageFile(file, maxDim = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.onerror = reject;
         reader.onload = () => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Format gambar tidak didukung'));
+          img.onerror = reject;
           img.onload = () => {
-            const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-            const w = Math.max(1, Math.round(img.width * scale));
-            const h = Math.max(1, Math.round(img.height * scale));
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
@@ -710,10 +1046,10 @@
     async function shareOrDownloadPhoto(order, photoType = 'item') {
       const dataUrl = photoType === 'fine' ? order?.finePhoto : order?.photo;
       if (!order || !dataUrl) return;
-      const prefix = photoType === 'fine' ? 'bukti-denda' : 'titip';
+      const prefix = photoType === 'fine' ? 'bukti-denda-telat' : 'titip';
       const filename = `${prefix}-${order.tag || 'foto'}.jpg`;
       const titleText = photoType === 'fine'
-        ? `Bukti Bayar Denda Tag Hilang ${order.tag}`
+        ? `Bukti Bayar Denda Telat Ambil ${order.tag}`
         : `Foto Titipan ${order.tag}`;
       try {
         const res = await fetch(dataUrl);
@@ -737,211 +1073,38 @@
       showToast('Foto disimpan ke perangkat');
     }
 
-    function loadSlots() {
-      try {
-        const raw = localStorage.getItem(SLOTS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state.slots = {
-              '26 Des': Math.max(0, Number(parsed['26 Des']) || 0),
-              '27 Des': Math.max(0, Number(parsed['27 Des']) || 0),
-              '29 Des': Math.max(0, Number(parsed['29 Des']) || 0)
-            };
-            return;
-          }
-        }
-      } catch (e) {}
-      state.slots = { ...DEFAULT_SLOTS };
-      saveSlots();
-    }
-
-    function setSyncStatus(mode) {
-      const el = document.getElementById('syncBadge');
-      if (!el) return;
-      if (mode === 'cloud') {
-        el.textContent = 'Firebase Aktif';
-        el.className = 'px-2 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-emerald-800 shadow-sm shrink-0';
-      } else if (mode === 'error') {
-        el.textContent = 'Offline / Cek Rules';
-        el.className = 'px-2 py-0.5 rounded-full bg-amber-300 text-[10px] font-extrabold text-slate-950 shadow-sm shrink-0';
-      } else {
-        el.textContent = 'Lokal';
-        el.className = 'px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold text-white shrink-0';
-      }
-    }
-
-    async function syncOrderToCloud(order) {
-      if (!db || !order || !order.id) return;
-      try {
-        await db.collection(ORDERS_COL).doc(order.id).set(order);
-        setSyncStatus('cloud');
-      } catch (e) {
-        setSyncStatus('error');
-        showToast('Gagal sync ke Firebase (cek koneksi / ukuran foto)');
-      }
-    }
-
-    async function deleteOrderFromCloud(id) {
-      if (!db || !id) return;
-      try {
-        await db.collection(ORDERS_COL).doc(id).delete();
-        setSyncStatus('cloud');
-      } catch (e) {
-        setSyncStatus('error');
-      }
-    }
-
-    async function replaceAllOrdersInCloud(ordersList) {
-      if (!db) return;
-      try {
-        const snap = await db.collection(ORDERS_COL).get();
-        const batch = db.batch();
-        snap.forEach((doc) => batch.delete(doc.ref));
-        ordersList.forEach((o) => {
-          if (o && o.id) {
-            batch.set(db.collection(ORDERS_COL).doc(o.id), o);
-          }
-        });
-        await batch.commit();
-        setSyncStatus('cloud');
-      } catch (e) {
-        setSyncStatus('error');
-      }
-    }
-
-    async function syncSettingsToCloud() {
-      if (!db) return;
-      try {
-        await db.collection(SETTINGS_COL).doc(SETTINGS_DOC).set({
-          rates: state.rates,
-          slots: state.slots,
-          updatedAt: new Date().toISOString()
-        });
-        setSyncStatus('cloud');
-      } catch (e) {
-        setSyncStatus('error');
-      }
-    }
-
-    function initFirebaseSync() {
-      if (typeof firebase === 'undefined' || !firebaseConfig || !firebaseConfig.apiKey) {
-        setSyncStatus('local');
-        return;
-      }
-      try {
-        app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-        try {
-          if (typeof firebase.analytics === 'function') {
-            analytics = firebase.analytics();
-          }
-        } catch (err) {}
-
-        db.collection(ORDERS_COL).onSnapshot(
-          (snap) => {
-            setSyncStatus('cloud');
-            const cloudOrders = [];
-            snap.forEach((doc) => {
-              const d = doc.data();
-              if (d && d.id) cloudOrders.push(d);
-            });
-            if (cloudOrders.length > 0 || !state.orders.some((o) => String(o.name || '').includes('(Contoh)'))) {
-              cloudOrders.sort((a, b) => String(b.id).localeCompare(String(a.id)));
-              state.orders = cloudOrders;
-              saveOrders();
-              renderAll();
-            }
-          },
-          () => {
-            setSyncStatus('error');
-          }
-        );
-
-        db.collection(SETTINGS_COL).doc(SETTINGS_DOC).onSnapshot(
-          (doc) => {
-            setSyncStatus('cloud');
-            if (doc.exists) {
-              const data = doc.data() || {};
-              if (Array.isArray(data.rates)) {
-                state.rates = data.rates;
-                saveRates();
-                renderPresetRates();
-              }
-              if (data.slots && typeof data.slots === 'object') {
-                state.slots = {
-                  '26 Des': Math.max(0, Number(data.slots['26 Des']) || 0),
-                  '27 Des': Math.max(0, Number(data.slots['27 Des']) || 0),
-                  '29 Des': Math.max(0, Number(data.slots['29 Des']) || 0)
-                };
-                saveSlots();
-                renderSlotCard();
-              }
-            }
-          },
-          () => {
-            setSyncStatus('error');
-          }
-        );
-      } catch (e) {
-        setSyncStatus('error');
-      }
-    }
-
-    function saveSlots() {
-      try {
-        localStorage.setItem(SLOTS_STORAGE_KEY, JSON.stringify(state.slots));
-      } catch (e) {}
-    }
-
+    // --- Slot Quota ---
     function getDaySlotStats(day) {
-      const cap = Math.max(0, Number(state.slots[day]) || 0);
+      const cap = Math.max(0, Number(state.slots?.[day]) || 0);
       const used = state.orders.filter((o) => o.day === day && o.status !== 'picked_up').length;
       const remaining = Math.max(0, cap - used);
       return { cap, used, remaining };
     }
 
     function renderSlotCard() {
-      const days = state.dayFilter === 'all' ? ['26 Des', '27 Des', '29 Des'] : [state.dayFilter];
+      const days = ['26 Des', '27 Des', '29 Des'];
+      const targetDays = state.dayFilter !== 'all' ? [state.dayFilter] : days;
       let totalCap = 0;
       let totalUsed = 0;
-      days.forEach((d) => {
+      targetDays.forEach((d) => {
         const st = getDaySlotStats(d);
         totalCap += st.cap;
         totalUsed += st.used;
       });
-      const totalRemaining = Math.max(0, totalCap - totalUsed);
+      const rem = Math.max(0, totalCap - totalUsed);
       const pct = totalCap > 0 ? Math.min(100, Math.round((totalUsed / totalCap) * 100)) : 0;
 
-      document.getElementById('slotLabel').textContent =
-        state.dayFilter === 'all' ? 'Total Sisa Slot (Semua Hari)' : `Sisa Slot · ${state.dayFilter}`;
-      const remEl = document.getElementById('slotRemainingText');
-      remEl.textContent = `${totalRemaining} / ${totalCap} slot`;
-      remEl.className = totalRemaining === 0
-        ? 'text-base font-extrabold text-rose-600'
-        : totalRemaining <= 3
-        ? 'text-base font-extrabold text-amber-600'
-        : 'text-base font-extrabold theme-text';
-
+      document.getElementById('slotLabel').textContent = state.dayFilter !== 'all'
+        ? `Sisa Slot · ${state.dayFilter}`
+        : 'Sisa Slot Penitipan (Semua Hari)';
+      document.getElementById('slotRemainingText').textContent = `${rem} / ${totalCap}`;
       document.getElementById('slotUsedText').textContent = `(${totalUsed} terpakai)`;
+      document.getElementById('slotProgressBar').style.width = `${pct}%`;
 
-      const bar = document.getElementById('slotProgressBar');
-      bar.style.width = `${pct}%`;
-      bar.className = totalRemaining === 0
-        ? 'h-full rounded-full bg-rose-500 transition-all duration-300'
-        : totalRemaining <= 3
-        ? 'h-full rounded-full bg-amber-500 transition-all duration-300'
-        : 'h-full rounded-full theme-bg-main transition-all duration-300';
-
-      const pillsEl = document.getElementById('slotPerDayPills');
-      pillsEl.innerHTML = ['26 Des', '27 Des', '29 Des'].map((d) => {
+      document.getElementById('slotPerDayPills').innerHTML = days.map((d) => {
         const st = getDaySlotStats(d);
-        const pillCls = st.remaining === 0
-          ? 'bg-rose-50 text-rose-700 border-rose-200'
-          : st.remaining <= 3
-          ? 'bg-amber-50 text-amber-800 border-amber-200'
-          : 'bg-slate-50 text-slate-600 border-slate-200';
-        return `<span class="px-2 py-0.5 rounded-md border font-semibold ${pillCls}">${d}: ${st.remaining}/${st.cap}</span>`;
+        const full = st.remaining === 0;
+        return `<span class="px-2 py-0.5 rounded-md border ${full ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-700'} font-semibold">${d}: <strong>${st.remaining}</strong>/${st.cap}</span>`;
       }).join('');
     }
 
@@ -960,45 +1123,209 @@
       m.classList.remove('flex');
     }
 
-    function loadRates() {
-      try {
-        const raw = localStorage.getItem(RATES_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            state.rates = parsed;
-            return;
-          }
-        }
-      } catch (e) {}
-      state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
-      saveRates();
-      syncSettingsToCloud();
+    // --- Master Troli ---
+    function renderTrolleySelectOptions(selectedValue = '') {
+      const sel = document.getElementById('fieldTrolley');
+      if (!sel) return;
+      sel.innerHTML = state.trolleys.map((t) =>
+        `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.prefix)}-xx)</option>`
+      ).join('');
+      if (selectedValue && state.trolleys.some((t) => t.name === selectedValue)) {
+        sel.value = selectedValue;
+      }
     }
 
-    function saveRates() {
-      try {
-        localStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(state.rates));
-      } catch (e) {}
+    function renderTrolleysList() {
+      const container = document.getElementById('trolleysList');
+      if (!container) return;
+      container.innerHTML = state.trolleys.map((t) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800">${escapeHtml(t.name)}</div>
+            <div class="text-[11px] font-semibold theme-text">Kode Tag: ${escapeHtml(t.prefix)}-01, ${escapeHtml(t.prefix)}-02...</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-trolley-action="edit" data-id="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+            <button type="button" data-trolley-action="delete" data-id="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function formatShortRp(num) {
-      const n = Number(num) || 0;
-      if (n >= 1000 && n % 1000 === 0) return (n / 1000) + 'rb';
-      return formatRp(n);
+    function resetTrolleyForm() {
+      document.getElementById('trolleyFieldId').value = '';
+      document.getElementById('trolleyFieldName').value = '';
+      document.getElementById('trolleyFieldPrefix').value = '';
+      document.getElementById('btnSaveTrolley').textContent = '+ Tambah Troli';
+      document.getElementById('btnCancelTrolleyEdit').classList.add('hidden');
+    }
+
+    function openTrolleysModal() {
+      resetTrolleyForm();
+      renderTrolleysList();
+      const m = document.getElementById('trolleysModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeTrolleysModal() {
+      const m = document.getElementById('trolleysModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // --- Concert Timer & Late Detection (> 1 Hour After Concert End) ---
+    function getConcertBounds(day) {
+      const cfg = state.schedules[day] || DEFAULT_SCHEDULE['26 Des'];
+      const dateStr = cfg.dateIso || '2026-12-26';
+      const activeDay = state.dayFilter !== 'all' ? state.dayFilter : '26 Des';
+      const displayedEnd = document.getElementById('timerEndDisplay')?.textContent?.trim();
+      const endTimeVal = (day === activeDay && displayedEnd && /^\d{2}:\d{2}$/.test(displayedEnd))
+        ? displayedEnd
+        : (cfg.end || '22:00');
+      const startDt = new Date(`${dateStr}T${cfg.start || '19:00'}:00`);
+      const endDt = new Date(`${dateStr}T${endTimeVal}:00`);
+      if (endDt <= startDt) endDt.setDate(endDt.getDate() + 1);
+      const deadlineDt = new Date(endDt.getTime() + 60 * 60 * 1000);
+      return { cfg, startDt, endDt, deadlineDt };
+    }
+
+    function isOrderLate(order) {
+      if (!order) return false;
+      if (order.lateExempt) return false;
+      if (order.latePickup) return true;
+      const { deadlineDt } = getConcertBounds(order.day);
+      const now = new Date();
+      if (order.status === 'stored' && now > deadlineDt) return true;
+      if (order.status === 'picked_up' && order.pickedAtIso) {
+        return new Date(order.pickedAtIso) > deadlineDt;
+      }
+      return false;
+    }
+
+    function formatDuration(ms) {
+      const totalSec = Math.max(0, Math.floor(Math.abs(ms) / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    function renderConcertTimer() {
+      const activeDay = state.dayFilter !== 'all' ? state.dayFilter : '26 Des';
+      const { cfg, startDt, endDt, deadlineDt } = getConcertBounds(activeDay);
+      const now = new Date();
+
+      document.getElementById('concertTimerTitle').textContent = `⏱️ Waktu Konser · ${activeDay}`;
+      document.getElementById('timerStartDisplay').textContent = cfg.start;
+      document.getElementById('timerEndDisplay').textContent = cfg.end;
+      const deadlineStr = `${String(deadlineDt.getHours()).padStart(2, '0')}:${String(deadlineDt.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('concertScheduleInfo').textContent =
+        `Start: ${cfg.start} · Selesai: ${cfg.end} · Batas ambil: ${deadlineStr} (Telat +Rp15.000)`;
+
+      const badge = document.getElementById('concertStatusBadge');
+      const labelEl = document.getElementById('timerCountdownLabel');
+      const valEl = document.getElementById('timerCountdownDisplay');
+
+      if (now < startDt) {
+        badge.textContent = 'Belum Mulai';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700';
+        labelEl.textContent = 'Menuju Start';
+        valEl.textContent = formatDuration(startDt - now);
+        valEl.className = 'text-sm font-extrabold text-slate-800';
+      } else if (now >= startDt && now <= endDt) {
+        badge.textContent = 'Konser Berlangsung';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-[#4c1d95]';
+        labelEl.textContent = 'Sisa Durasi Konser';
+        valEl.textContent = formatDuration(endDt - now);
+        valEl.className = 'text-sm font-extrabold theme-text';
+      } else if (now > endDt && now <= deadlineDt) {
+        badge.textContent = 'Masa Pengambilan (1 Jam)';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900';
+        labelEl.textContent = 'Sisa Batas Ambil';
+        valEl.textContent = formatDuration(deadlineDt - now);
+        valEl.className = 'text-sm font-extrabold text-amber-700';
+      } else {
+        badge.textContent = 'Lewat Batas Ambil';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800';
+        labelEl.textContent = 'Telat Sejak Selesai';
+        valEl.textContent = '+' + formatDuration(now - deadlineDt);
+        valEl.className = 'text-sm font-extrabold text-rose-600';
+      }
+
+      const scoped = state.orders.filter((o) => state.dayFilter === 'all' || o.day === state.dayFilter);
+      const lateOrders = scoped.filter((o) => isOrderLate(o));
+      const bar = document.getElementById('lateUsersBar');
+      if (lateOrders.length > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('lateUsersSummary').textContent =
+          `⚠️ ${lateOrders.length} user telat ambil (+Denda Rp15.000)`;
+        document.getElementById('lateUsersNames').textContent =
+          lateOrders.map((o) => `${o.tag} ${o.name} (${o.day})`).join(' · ');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function openScheduleModal() {
+      const targetDay = state.dayFilter !== 'all' ? state.dayFilter : '26 Des';
+      const cfg = state.schedules[targetDay] || DEFAULT_SCHEDULE['26 Des'];
+      document.getElementById('schedDaySelect').value = targetDay;
+      document.getElementById('schedStartInput').value = cfg.start || '19:00';
+      document.getElementById('schedEndInput').value = cfg.end || '22:00';
+      const m = document.getElementById('scheduleModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeScheduleModal() {
+      const m = document.getElementById('scheduleModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // --- Rates & Item Qty ---
+    function recalculateOrderTotalFromItems() {
+      let sum = 0;
+      state.rates.forEach((r) => {
+        const qty = Math.max(0, Number(state.selectedItemsQty[r.id]) || 0);
+        sum += qty * (Number(r.price) || 0);
+      });
+      if (sum > 0) {
+        document.getElementById('fieldTotal').value = sum;
+      }
     }
 
     function renderPresetRates() {
       const container = document.getElementById('presetRates');
       if (!state.rates.length) {
-        container.innerHTML = '<div class="col-span-full text-[11px] text-slate-400 py-1">Belum ada preset tarif. Klik "Atur Kategori &amp; Tarif" untuk menambah.</div>';
+        container.innerHTML = '<div class="text-[11px] text-slate-400 py-1">Belum ada preset tarif. Klik "Atur Master Tarif" untuk menambah.</div>';
         return;
       }
-      container.innerHTML = state.rates.map((r) => `
-        <button type="button" data-cat="${escapeHtml(r.name)}" data-price="${Number(r.price) || 0}" class="rate-btn px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-50 transition text-left truncate">
-          ${escapeHtml(r.name)} · <span class="font-bold theme-text">${formatShortRp(r.price)}</span>
-        </button>
-      `).join('');
+      container.innerHTML = state.rates.map((r) => {
+        const qty = Math.max(0, Number(state.selectedItemsQty[r.id]) || 0);
+        const isLarge = r.size === 'Besar';
+        const sizeBadge = isLarge
+          ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-[#4c1d95] text-[10px] font-bold">Besar</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Kecil</span>';
+        return `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${qty > 0 ? 'border-purple-400 bg-purple-50/50' : 'border-slate-200 bg-white'}">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${sizeBadge}
+                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</span>
+              </div>
+              <div class="text-[11px] font-semibold theme-text mt-0.5">${formatRp(r.price)} / item</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-qty-action="dec" data-rate-id="${escapeHtml(r.id)}" class="w-7 h-7 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-sm hover:bg-slate-100">−</button>
+              <span class="w-6 text-center text-xs font-extrabold text-slate-900">${qty}</span>
+              <button type="button" data-qty-action="inc" data-rate-id="${escapeHtml(r.id)}" class="w-7 h-7 rounded-lg theme-bg-main text-white font-extrabold text-sm">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderRatesList() {
@@ -1010,8 +1337,11 @@
       container.innerHTML = state.rates.map((r) => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</div>
-            <div class="text-[11px] font-semibold theme-text">${formatRp(r.price)}</div>
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.size === 'Besar' ? 'bg-purple-100 text-[#4c1d95]' : 'bg-sky-100 text-sky-800'}">${escapeHtml(r.size || 'Kecil')}</span>
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</span>
+            </div>
+            <div class="text-[11px] font-semibold theme-text mt-0.5">${formatRp(r.price)}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-rate-action="edit" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
@@ -1023,9 +1353,10 @@
 
     function resetRateForm() {
       document.getElementById('rateFieldId').value = '';
+      document.getElementById('rateFieldSize').value = 'Kecil';
       document.getElementById('rateFieldName').value = '';
       document.getElementById('rateFieldPrice').value = '';
-      document.getElementById('btnSaveRate').textContent = '+ Tambah Kategori';
+      document.getElementById('btnSaveRate').textContent = '+ Tambah Item Tarif';
       document.getElementById('btnCancelRateEdit').classList.add('hidden');
     }
 
@@ -1043,6 +1374,7 @@
       m.classList.remove('flex');
     }
 
+    // --- Formatting & Financials ---
     function formatRp(num) {
       const n = Number(num) || 0;
       return 'Rp' + n.toLocaleString('id-ID');
@@ -1071,13 +1403,24 @@
     function getOrderFinancials(o) {
       const baseTotal = Number(o.total) || 0;
       const basePaid = Number(o.paid) || 0;
-      const fineTotal = o.lostTag ? (Number(o.fineAmount) || 0) : 0;
-      const finePaid = o.lostTag ? (Number(o.finePaid) || 0) : 0;
-      const grandTotal = baseTotal + fineTotal;
-      const grandPaid = basePaid + finePaid;
+      const lateActive = isOrderLate(o);
+      const lateTotal = lateActive ? (Number(o.lateFineAmount) || LATE_FINE_FEE) : 0;
+      const latePaid = lateActive ? (Number(o.lateFinePaid) || 0) : 0;
+      const grandTotal = baseTotal + lateTotal;
+      const grandPaid = basePaid + latePaid;
       const grandSisa = Math.max(0, grandTotal - grandPaid);
-      const fineSisa = Math.max(0, fineTotal - finePaid);
-      return { baseTotal, basePaid, fineTotal, finePaid, grandTotal, grandPaid, grandSisa, fineSisa };
+      const lateSisa = Math.max(0, lateTotal - latePaid);
+      return {
+        baseTotal,
+        basePaid,
+        lateActive,
+        lateTotal,
+        latePaid,
+        lateSisa,
+        grandTotal,
+        grandPaid,
+        grandSisa
+      };
     }
 
     function buildWaHref(o) {
@@ -1087,26 +1430,27 @@
       const statusText = fin.grandSisa > 0
         ? `Dibayar ${formatRp(fin.grandPaid)} / Sisa tagihan ${formatRp(fin.grandSisa)}`
         : `Lunas (${formatRp(fin.grandTotal)})`;
-      const fineLine = o.lostTag
-        ? `⚠️ Denda Tag Hilang: ${formatRp(fin.fineTotal)} (${fin.fineSisa > 0 ? 'Kurang ' + formatRp(fin.fineSisa) : 'Lunas'})`
+      const lateLine = fin.lateActive
+        ? `⏰ Denda Telat Ambil (> 1 Jam Selesai Konser): ${formatRp(fin.lateTotal)} (${fin.lateSisa > 0 ? 'Kurang ' + formatRp(fin.lateSisa) : 'Lunas'})`
         : null;
       const lines = [
-        `Halo ${o.name}, titipan barang kamu untuk Konser BTS GBK sudah tercatat ya! 💜`,
+        `Halo ${o.name}, titipan barang kamu untuk Konser BTS sudah tercatat ya! 💜`,
         '',
         `📌 Kode Tag: ${o.tag} (${o.trolley})`,
         `📅 Tanggal: ${formatDayFull(o.day)}`,
         `🎒 Barang: ${o.item}`,
         `💳 Status: ${statusText}`
       ];
-      if (fineLine) lines.push(fineLine);
+      if (lateLine) lines.push(lateLine);
       lines.push(
         '',
         'Ketentuan singkat:',
-        '• Tunjukkan chat ini saat drop-off di titik temu untuk ambil kupon fisik.',
-        '• Tidak menerima barang berharga (uang tunai, perhiasan, laptop/kamera mahal).',
-        '• Batas pengambilan maksimal 1 jam setelah konser selesai ya (denda tag hilang Rp15.000).',
+        '✨ Tunjukkan chat ini saat drop-off di titik temu untuk penitipan barang',
+        '✨ Tidak menerima barang berharga (uang tunai, perhiasan, laptop/kamera mahal).',
+        '✨ Batas pengambilan maksimal 1 jam setelah konser selesai ya (lewat 1 jam dikenakan denda Rp15.000).',
         '',
-        'Sampai ketemu di GBK! 🙌'
+        'Sampai ketemu di GBK! 🙌',
+        'All The Love, Fingtuls 🥎🫶🏼'
       );
       return `https://wa.me/${waNum}?text=${encodeURIComponent(lines.join('\n'))}`;
     }
@@ -1127,23 +1471,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    function getFilteredOrders() {
-      const q = state.search.trim().toLowerCase();
-      return state.orders.filter((o) => {
-        if (state.dayFilter !== 'all' && o.day !== state.dayFilter) return false;
-        if (state.statusFilter === 'lost_tag') {
-          if (!o.lostTag) return false;
-        } else if (state.statusFilter !== 'all' && o.status !== state.statusFilter) {
-          return false;
-        }
-        if (q) {
-          const hay = `${o.name} ${o.tag} ${o.phone} ${o.item} ${o.trolley} ${o.lostTag ? 'denda hilang' : ''}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-    }
-
+    // --- Rendering ---
     function renderTabs() {
       document.querySelectorAll('.day-tab').forEach((btn) => {
         const active = btn.dataset.day === state.dayFilter;
@@ -1156,10 +1484,10 @@
 
       document.querySelectorAll('.status-tab').forEach((btn) => {
         const active = btn.dataset.status === state.statusFilter;
-        if (btn.dataset.status === 'lost_tag') {
+        if (btn.dataset.status === 'late_pickup') {
           btn.className = active
-            ? 'status-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-rose-600 text-white shadow-sm transition'
-            : 'status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-rose-50 text-rose-700 hover:bg-rose-100 transition';
+            ? 'status-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-amber-600 text-white shadow-sm transition'
+            : 'status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-amber-50 text-amber-800 hover:bg-amber-100 transition';
         } else {
           btn.className = active
             ? 'status-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap theme-bg-main text-white shadow-sm transition'
@@ -1168,24 +1496,50 @@
       });
     }
 
+    function getFilteredOrders() {
+      const q = state.search.trim().toLowerCase();
+      return state.orders.filter((o) => {
+        if (state.dayFilter !== 'all' && o.day !== state.dayFilter) return false;
+        if (state.statusFilter === 'late_pickup') {
+          if (!isOrderLate(o)) return false;
+        } else if (state.statusFilter !== 'all' && o.status !== state.statusFilter) {
+          return false;
+        }
+        if (q) {
+          const hay = `${o.name} ${o.tag} ${o.phone} ${o.item} ${o.trolley} ${isOrderLate(o) ? 'telat denda' : ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
     function renderKpis() {
       const scoped = state.orders.filter((o) => state.dayFilter === 'all' || o.day === state.dayFilter);
       const totalPaid = scoped.reduce((acc, o) => acc + getOrderFinancials(o).grandPaid, 0);
       const totalTagihan = scoped.reduce((acc, o) => acc + getOrderFinancials(o).grandSisa, 0);
-      const troliA = scoped.filter((o) => o.status === 'stored' && o.trolley === 'Troli A').length;
-      const troliB = scoped.filter((o) => o.status === 'stored' && o.trolley === 'Troli B').length;
       const dpCount = scoped.filter((o) => o.status === 'dp').length;
       const pickedCount = scoped.filter((o) => o.status === 'picked_up').length;
-      const lostCount = scoped.filter((o) => o.lostTag).length;
+      const lateCount = scoped.filter((o) => isOrderLate(o)).length;
 
       document.getElementById('kpiPaid').textContent = formatRp(totalPaid);
       document.getElementById('kpiRemaining').textContent = `Sisa tagihan: ${formatRp(totalTagihan)}`;
-      document.getElementById('kpiTroliA').textContent = `${troliA} tas`;
-      document.getElementById('kpiTroliB').textContent = `${troliB} tas`;
       document.getElementById('kpiTotal').textContent = String(scoped.length);
-      document.getElementById('kpiBreakdown').textContent = lostCount > 0
-        ? `${dpCount} DP · ${pickedCount} Ambil · ${lostCount} Denda`
-        : `${dpCount} DP · ${pickedCount} Ambil`;
+      document.getElementById('kpiBreakdown').textContent = lateCount > 0
+        ? `${dpCount} Booking · ${pickedCount} Selesai · ${lateCount} Telat`
+        : `${dpCount} Booking · ${pickedCount} Selesai`;
+
+      const trolleysWrap = document.getElementById('kpiTrolleysWrap');
+      if (trolleysWrap) {
+        trolleysWrap.innerHTML = state.trolleys.map((t) => {
+          const count = scoped.filter((o) => o.status === 'stored' && o.trolley === t.name).length;
+          return `
+            <div class="px-2.5 py-1.5 rounded-lg theme-bg-soft border theme-border flex items-baseline gap-1.5">
+              <span class="text-xs font-bold text-slate-700">${escapeHtml(t.name)}:</span>
+              <span class="text-sm font-extrabold theme-text">${count} tas</span>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderOrders() {
@@ -1205,21 +1559,53 @@
 
       const statusBadge = {
         dp: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">1. Booking / DP</span>',
-        stored: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold theme-bg-soft theme-text border theme-border">2. Dititip</span>',
-        picked_up: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">3. Diambil</span>'
+        stored: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold theme-bg-soft theme-text border theme-border">2. Barang Dititip</span>',
+        picked_up: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">3. Selesai</span>'
       };
 
       container.innerHTML = list.map((o) => {
         const fin = getOrderFinancials(o);
         const waHref = buildWaHref(o);
+        const isBaseLunas = (Number(o.paid) || 0) >= (Number(o.total) || 0);
 
-        let actionBtn = '';
+        let actionButtonsHtml = '';
         if (o.status === 'dp') {
-          actionBtn = `<button type="button" data-action="to-stored" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl theme-bg-main text-white text-xs font-bold transition">Terima Barang &amp; Lunasi</button>`;
+          const lunasToggle = `
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border ${isBaseLunas ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-amber-300 bg-amber-50 text-amber-900'} text-xs font-bold cursor-pointer select-none">
+              <input type="checkbox" data-action="toggle-lunas" data-id="${escapeHtml(o.id)}" ${isBaseLunas ? 'checked' : ''} class="w-3.5 h-3.5 rounded accent-emerald-600" />
+              <span>Lunas</span>
+            </label>
+          `;
+          if (isBaseLunas) {
+            actionButtonsHtml = `
+              ${lunasToggle}
+              <button type="button" data-action="to-stored" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+                Terima Barang
+              </button>
+            `;
+          } else {
+            actionButtonsHtml = `
+              ${lunasToggle}
+              <button type="button" data-action="booking-info" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">
+                Booking
+              </button>
+            `;
+          }
         } else if (o.status === 'stored') {
-          actionBtn = `<button type="button" data-action="to-picked" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Serahkan &amp; Selesai</button>`;
+          actionButtonsHtml = `
+            <button type="button" data-action="to-picked" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+              Barang Diambil · ${escapeHtml(o.name)}
+            </button>
+          `;
         } else {
-          actionBtn = `<button type="button" data-action="undo-picked" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Kembalikan ke Dititip</button>`;
+          actionButtonsHtml = `
+            <span class="flex-1 inline-flex items-center justify-center py-2 px-3 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold">
+              ✓ Selesai (${escapeHtml(o.name)})
+            </span>
+            <button type="button" data-action="undo-picked" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              Batal Selesai
+            </button>
+          `;
         }
 
         const timeNote = o.status === 'picked_up' && o.pickedAt
@@ -1228,34 +1614,40 @@
           ? `Masuk: ${escapeHtml(o.storedAt)}`
           : `Order: ${escapeHtml(o.createdAt || '-')}`;
 
-        const lostTagBanner = o.lostTag ? `
-          <div class="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 bg-rose-50 border border-rose-200 text-xs">
+        const itemsPills = Array.isArray(o.itemsBreakdown) && o.itemsBreakdown.length
+          ? `<div class="flex items-center gap-1 flex-wrap mt-1">${o.itemsBreakdown.map((it) =>
+              `<span class="px-1.5 py-0.5 rounded bg-purple-100/80 text-[#4c1d95] text-[10px] font-bold">${it.qty}x ${escapeHtml(it.name)}</span>`
+            ).join('')}</div>`
+          : '';
+
+        const lateBanner = fin.lateActive ? `
+          <div class="flex items-center justify-between gap-2.5 rounded-xl px-3 py-2 bg-amber-50 border border-amber-300 text-xs">
             <div class="min-w-0 flex-1 space-y-0.5">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-rose-700">⚠️ TAG HILANG</span>
-                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-bold">Denda ${formatRp(fin.fineTotal)}</span>
-                ${fin.fineSisa > 0
-                  ? `<span class="text-[11px] font-bold text-rose-700">· Belum bayar ${formatRp(fin.fineSisa)}</span>`
+                <span class="font-extrabold text-amber-900">⏰ TELAT AMBIL (&gt; 1 Jam Selesai Konser)</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold">Denda ${formatRp(fin.lateTotal)}</span>
+                ${fin.lateSisa > 0
+                  ? `<span class="text-[11px] font-bold text-rose-700">· Belum bayar ${formatRp(fin.lateSisa)}</span>`
                   : `<span class="text-[11px] font-bold text-emerald-700">· Lunas ✓</span>`}
               </div>
-              <div class="text-[11px] text-rose-800/85">
+              <div class="text-[11px] text-amber-900/80">
                 ${o.finePhoto ? 'Bukti payment terlampir (tap foto untuk perbesar)' : 'Belum ada foto bukti payment denda'}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${o.finePhoto ? `<button type="button" data-action="view-fine-photo" data-id="${escapeHtml(o.id)}" aria-label="Lihat bukti payment denda"><img src="${o.finePhoto}" alt="Bukti denda ${escapeHtml(o.tag)}" class="w-11 h-11 rounded-lg object-cover border border-rose-300" /></button>` : ''}
-              <button type="button" data-action="lost-tag" data-id="${escapeHtml(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 transition">
-                ${o.finePhoto ? 'Ubah' : '📷 Payment'}
+              ${o.finePhoto ? `<button type="button" data-action="view-fine-photo" data-id="${escapeHtml(o.id)}" aria-label="Lihat bukti payment denda"><img src="${o.finePhoto}" alt="Bukti denda ${escapeHtml(o.tag)}" class="w-11 h-11 rounded-lg object-cover border border-amber-300" /></button>` : ''}
+              <button type="button" data-action="late-fine" data-id="${escapeHtml(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:bg-amber-700 transition">
+                ${o.finePhoto || fin.lateSisa === 0 ? 'Payment' : '📷 Payment'}
               </button>
             </div>
           </div>
         ` : '';
 
         return `
-          <article class="bg-white rounded-2xl p-3.5 border ${o.lostTag ? 'border-rose-300' : 'border-slate-200/90'} shadow-sm space-y-2.5">
+          <article class="bg-white rounded-2xl p-3.5 border ${fin.lateActive ? 'border-amber-300' : 'border-slate-200/90'} shadow-sm space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${o.lostTag ? 'bg-rose-700 text-white' : 'theme-tag'} text-xs font-extrabold tracking-wide shrink-0">${escapeHtml(o.tag)}</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${fin.lateActive ? 'bg-amber-600 text-white' : 'theme-tag'} text-xs font-extrabold tracking-wide shrink-0">${escapeHtml(o.tag)}</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.name)}</span>
@@ -1268,15 +1660,18 @@
             </div>
 
             <div class="flex items-center justify-between gap-2.5 text-xs text-slate-800 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
-              <div class="min-w-0 flex-1 font-medium">${escapeHtml(o.item)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="font-medium">${escapeHtml(o.item)}</div>
+                ${itemsPills}
+              </div>
               ${o.photo ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${o.photo}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border theme-border group-hover:opacity-90" /></button>` : ''}
             </div>
 
-            ${lostTagBanner}
+            ${lateBanner}
 
             <div class="flex items-center justify-between text-xs pt-0.5">
               <div>
-                <span class="text-slate-600">Total${o.lostTag ? ' (+Denda)' : ''}:</span> <span class="font-bold text-slate-900">${formatRp(fin.grandTotal)}</span>
+                <span class="text-slate-600">Total${fin.lateActive ? ' (+Denda Telat)' : ''}:</span> <span class="font-bold text-slate-900">${formatRp(fin.grandTotal)}</span>
                 <span class="text-slate-300 mx-1">|</span>
                 <span class="text-slate-600">Bayar:</span> <span class="font-bold text-emerald-700">${formatRp(fin.grandPaid)}</span>
               </div>
@@ -1288,8 +1683,7 @@
             </div>
 
             <div class="flex items-center flex-wrap gap-2 pt-1">
-              ${actionBtn}
-              <button type="button" data-action="lost-tag" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border ${o.lostTag ? 'border-rose-300 bg-rose-600 text-white' : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'} text-xs font-bold transition whitespace-nowrap">⚠️ ${o.lostTag ? 'Denda Tag' : 'Tag Hilang'}</button>
+              ${actionButtonsHtml}
               <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">📷 ${o.photo ? 'Ganti Foto' : 'Foto'}</button>
               ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">Kirim Tag WA</a>` : ''}
               <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">Edit</button>
@@ -1302,28 +1696,31 @@
 
     function renderAll() {
       renderTabs();
+      renderConcertTimer();
       renderKpis();
       renderSlotCard();
       renderOrders();
     }
 
-    function suggestNextTag(trolley) {
-      const prefix = trolley === 'Troli B' ? 'B-' : 'A-';
+    function suggestNextTag(trolleyName) {
+      const tr = state.trolleys.find((t) => t.name === trolleyName);
+      const rawPrefix = tr && tr.prefix ? tr.prefix.toUpperCase() : (trolleyName === 'Troli B' ? 'B' : 'A');
+      const prefix = rawPrefix.endsWith('-') ? rawPrefix : rawPrefix + '-';
       const nums = state.orders
         .filter((o) => o.tag && o.tag.toUpperCase().startsWith(prefix))
-        .map((o) => parseInt(o.tag.slice(2), 10))
+        .map((o) => parseInt(o.tag.slice(prefix.length), 10))
         .filter((n) => !Number.isNaN(n));
       const next = nums.length ? Math.max(...nums) + 1 : 1;
       return prefix + String(next).padStart(2, '0');
     }
 
-    function syncLostTagFieldsVisibility() {
-      const checked = document.getElementById('fieldLostTag').checked;
-      const box = document.getElementById('lostTagFields');
+    function syncLateFineFieldsVisibility() {
+      const checked = document.getElementById('fieldLatePickup').checked;
+      const box = document.getElementById('lateFineFields');
       if (checked) {
         box.classList.remove('hidden');
-        const amtEl = document.getElementById('fieldFineAmount');
-        if (!Number(amtEl.value)) amtEl.value = 15000;
+        const amtEl = document.getElementById('fieldLateFineAmount');
+        if (!Number(amtEl.value)) amtEl.value = LATE_FINE_FEE;
       } else {
         box.classList.add('hidden');
       }
@@ -1338,10 +1735,18 @@
       document.getElementById('fieldName').value = order ? order.name : '';
       document.getElementById('fieldPhone').value = order ? order.phone : '';
       document.getElementById('fieldItem').value = order ? order.item : '';
-      const trolley = order ? order.trolley : 'Troli A';
-      document.getElementById('fieldTrolley').value = trolley;
+      const defaultTrolley = state.trolleys.length ? state.trolleys[0].name : 'Troli A';
+      const trolley = order ? order.trolley : defaultTrolley;
+      renderTrolleySelectOptions(trolley);
       document.getElementById('fieldTag').value = order ? order.tag : suggestNextTag(trolley);
-      const defaultTotal = state.rates.length ? state.rates[0].price : 30000;
+
+      state.selectedItemsQty = {};
+      if (order && Array.isArray(order.itemsBreakdown)) {
+        order.itemsBreakdown.forEach((it) => {
+          if (it && it.id) state.selectedItemsQty[it.id] = Number(it.qty) || 0;
+        });
+      }
+      const defaultTotal = state.rates.length ? state.rates[0].price : 15000;
       document.getElementById('fieldTotal').value = order ? order.total : defaultTotal;
       document.getElementById('fieldPaid').value = order ? order.paid : Math.round(defaultTotal / 2);
       renderPresetRates();
@@ -1349,13 +1754,13 @@
       state.draftPhoto = order && order.photo ? order.photo : '';
       renderOrderPhotoPreview();
 
-      const hasLost = Boolean(order && order.lostTag);
-      document.getElementById('fieldLostTag').checked = hasLost;
-      document.getElementById('fieldFineAmount').value = hasLost ? (Number(order.fineAmount) || 15000) : 15000;
-      document.getElementById('fieldFinePaid').value = hasLost ? (Number(order.finePaid) || 0) : 0;
-      state.draftFinePhoto = hasLost && order.finePhoto ? order.finePhoto : '';
+      const hasLate = Boolean(order && isOrderLate(order));
+      document.getElementById('fieldLatePickup').checked = hasLate;
+      document.getElementById('fieldLateFineAmount').value = hasLate ? (Number(order.lateFineAmount) || LATE_FINE_FEE) : LATE_FINE_FEE;
+      document.getElementById('fieldLateFinePaid').value = hasLate ? (Number(order.lateFinePaid) || 0) : 0;
+      state.draftFinePhoto = hasLate && order.finePhoto ? order.finePhoto : '';
       renderFinePhotoPreview();
-      syncLostTagFieldsVisibility();
+      syncLateFineFieldsVisibility();
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1389,11 +1794,11 @@
       }
     }
 
-    function renderLtPhotoPreview() {
-      const wrap = document.getElementById('ltPhotoPreviewWrap');
-      const img = document.getElementById('ltPhotoPreviewImg');
-      if (state.ltDraftPhoto) {
-        img.src = state.ltDraftPhoto;
+    function renderLfPhotoPreview() {
+      const wrap = document.getElementById('lfPhotoPreviewWrap');
+      const img = document.getElementById('lfPhotoPreviewImg');
+      if (state.lfDraftPhoto) {
+        img.src = state.lfDraftPhoto;
         wrap.classList.remove('hidden');
         wrap.classList.add('flex');
       } else {
@@ -1403,21 +1808,21 @@
       }
     }
 
-    function openLostTagModal(order) {
+    function openLateFineModal(order) {
       if (!order) return;
-      document.getElementById('ltOrderId').value = order.id;
-      document.getElementById('lostTagModalSubtitle').textContent = `${order.tag} · ${order.name} (${order.item})`;
-      document.getElementById('ltFineAmount').value = order.lostTag ? (Number(order.fineAmount) || 15000) : 15000;
-      document.getElementById('ltFinePaid').value = order.lostTag ? (Number(order.finePaid) || 0) : 15000;
-      state.ltDraftPhoto = order.finePhoto || '';
-      renderLtPhotoPreview();
-      const m = document.getElementById('lostTagModal');
+      document.getElementById('lfOrderId').value = order.id;
+      document.getElementById('lateFineModalSubtitle').textContent = `${order.tag} · ${order.name} (${order.item})`;
+      document.getElementById('lfFineAmount').value = Number(order.lateFineAmount) || LATE_FINE_FEE;
+      document.getElementById('lfFinePaid').value = Number(order.lateFinePaid) > 0 ? Number(order.lateFinePaid) : LATE_FINE_FEE;
+      state.lfDraftPhoto = order.finePhoto || '';
+      renderLfPhotoPreview();
+      const m = document.getElementById('lateFineModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
     }
 
-    function closeLostTagModal() {
-      const m = document.getElementById('lostTagModal');
+    function closeLateFineModal() {
+      const m = document.getElementById('lateFineModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
     }
@@ -1428,7 +1833,7 @@
       state.activePhotoOrderId = order.id;
       state.activePhotoType = photoType;
       document.getElementById('photoModalTitle').textContent = photoType === 'fine'
-        ? `Bukti Payment Denda · ${order.tag}`
+        ? `Bukti Payment Denda Telat · ${order.tag}`
         : `Foto Barang · ${order.tag}`;
       document.getElementById('photoModalSubtitle').textContent = `${order.name} · ${order.item}`;
       document.getElementById('photoModalImg').src = src;
@@ -1505,9 +1910,9 @@
     document.getElementById('btnCloseOrderModal').addEventListener('click', closeOrderModal);
     document.getElementById('btnCancelModal').addEventListener('click', closeOrderModal);
 
-    document.getElementById('fieldLostTag').addEventListener('change', syncLostTagFieldsVisibility);
-    document.getElementById('btnPayFineFull').addEventListener('click', () => {
-      document.getElementById('fieldFinePaid').value = document.getElementById('fieldFineAmount').value || 0;
+    document.getElementById('fieldLatePickup').addEventListener('change', syncLateFineFieldsVisibility);
+    document.getElementById('btnPayLateFineFull').addEventListener('click', () => {
+      document.getElementById('fieldLateFinePaid').value = document.getElementById('fieldLateFineAmount').value || 0;
     });
 
     document.getElementById('fieldTrolley').addEventListener('change', (e) => {
@@ -1517,13 +1922,14 @@
     });
 
     document.getElementById('presetRates').addEventListener('click', (e) => {
-      const btn = e.target.closest('.rate-btn');
+      const btn = e.target.closest('button[data-qty-action]');
       if (!btn) return;
-      document.getElementById('fieldTotal').value = btn.dataset.price;
-      const itemField = document.getElementById('fieldItem');
-      if (!itemField.value.trim()) {
-        itemField.value = btn.dataset.cat;
-      }
+      const rateId = btn.dataset.rateId;
+      const action = btn.dataset.qtyAction;
+      const cur = Math.max(0, Number(state.selectedItemsQty[rateId]) || 0);
+      state.selectedItemsQty[rateId] = action === 'inc' ? cur + 1 : Math.max(0, cur - 1);
+      renderPresetRates();
+      recalculateOrderTotalFromItems();
     });
 
     document.getElementById('btnPayFull').addEventListener('click', () => {
@@ -1536,39 +1942,52 @@
       const total = Math.max(0, parseInt(document.getElementById('fieldTotal').value, 10) || 0);
       const paid = Math.max(0, parseInt(document.getElementById('fieldPaid').value, 10) || 0);
       const status = document.getElementById('fieldStatus').value;
-      const lostTag = document.getElementById('fieldLostTag').checked;
-      const fineAmount = lostTag ? Math.max(0, parseInt(document.getElementById('fieldFineAmount').value, 10) || 0) : 0;
-      const finePaid = lostTag ? Math.max(0, parseInt(document.getElementById('fieldFinePaid').value, 10) || 0) : 0;
+      const latePickup = document.getElementById('fieldLatePickup').checked;
+      const lateFineAmount = latePickup ? Math.max(0, parseInt(document.getElementById('fieldLateFineAmount').value, 10) || 0) : 0;
+      const lateFinePaid = latePickup ? Math.max(0, parseInt(document.getElementById('fieldLateFinePaid').value, 10) || 0) : 0;
 
+      const itemsBreakdown = state.rates
+        .map((r) => ({
+          id: r.id,
+          size: r.size || 'Kecil',
+          name: r.name,
+          price: Number(r.price) || 0,
+          qty: Math.max(0, Number(state.selectedItemsQty[r.id]) || 0)
+        }))
+        .filter((x) => x.qty > 0);
+
+      const existing = id ? state.orders.find((o) => o.id === id) : null;
       const payload = {
         id: id || ('ord-' + Date.now()),
         day: document.getElementById('fieldDay').value,
         name: document.getElementById('fieldName').value.trim(),
         phone: document.getElementById('fieldPhone').value.trim(),
         item: document.getElementById('fieldItem').value.trim(),
+        itemsBreakdown,
         trolley: document.getElementById('fieldTrolley').value,
         tag: document.getElementById('fieldTag').value.trim().toUpperCase(),
         total,
         paid,
-        lostTag,
-        fineAmount,
-        finePaid,
-        finePhoto: lostTag ? (state.draftFinePhoto || '') : '',
+        latePickup,
+        lateExempt: !latePickup && existing ? true : false,
+        lateFineAmount,
+        lateFinePaid,
+        finePhoto: latePickup ? (state.draftFinePhoto || '') : '',
         status,
         photo: state.draftPhoto || '',
         createdAt: nowStamp(),
         storedAt: status === 'stored' || status === 'picked_up' ? nowStamp() : '',
-        pickedAt: status === 'picked_up' ? nowStamp() : ''
+        pickedAt: status === 'picked_up' ? nowStamp() : '',
+        pickedAtIso: status === 'picked_up' ? new Date().toISOString() : ''
       };
 
-      if (id) {
+      if (id && existing) {
+        payload.createdAt = existing.createdAt || payload.createdAt;
+        if (existing.storedAt) payload.storedAt = existing.storedAt;
+        if (existing.pickedAt) payload.pickedAt = existing.pickedAt;
+        if (existing.pickedAtIso) payload.pickedAtIso = existing.pickedAtIso;
         const idx = state.orders.findIndex((o) => o.id === id);
-        if (idx !== -1) {
-          payload.createdAt = state.orders[idx].createdAt || payload.createdAt;
-          if (state.orders[idx].storedAt) payload.storedAt = state.orders[idx].storedAt;
-          if (state.orders[idx].pickedAt) payload.pickedAt = state.orders[idx].pickedAt;
-          state.orders[idx] = payload;
-        }
+        if (idx !== -1) state.orders[idx] = payload;
         showToast('Data diperbarui');
       } else {
         state.orders.unshift(payload);
@@ -1586,65 +2005,83 @@
       renderAll();
     });
 
-    // Quick Lost Tag Modal handlers
-    document.getElementById('btnCloseLostTagModal').addEventListener('click', closeLostTagModal);
-    document.getElementById('btnLtPayFull').addEventListener('click', () => {
-      document.getElementById('ltFinePaid').value = document.getElementById('ltFineAmount').value || 0;
+    // Quick Late Fine Modal handlers
+    document.getElementById('btnCloseLateFineModal').addEventListener('click', closeLateFineModal);
+    document.getElementById('btnLfPayFull').addEventListener('click', () => {
+      document.getElementById('lfFinePaid').value = document.getElementById('lfFineAmount').value || 0;
     });
 
-    document.getElementById('btnPickLtPhoto').addEventListener('click', () => {
-      const inp = document.getElementById('ltPhotoInput');
+    document.getElementById('btnPickLfPhoto').addEventListener('click', () => {
+      const inp = document.getElementById('lfPhotoInput');
       inp.value = '';
       inp.click();
     });
 
-    document.getElementById('ltPhotoInput').addEventListener('change', async (e) => {
+    document.getElementById('lfPhotoInput').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        state.ltDraftPhoto = await compressImageFile(file);
-        renderLtPhotoPreview();
+        state.lfDraftPhoto = await compressImageFile(file);
+        renderLfPhotoPreview();
         showToast('Foto payment denda siap disimpan');
       } catch (err) {
         showToast('Gagal memproses foto');
       }
     });
 
-    document.getElementById('btnRemoveLtPhoto').addEventListener('click', () => {
-      state.ltDraftPhoto = '';
-      renderLtPhotoPreview();
+    document.getElementById('btnRemoveLfPhoto').addEventListener('click', () => {
+      state.lfDraftPhoto = '';
+      renderLfPhotoPreview();
     });
 
-    document.getElementById('btnClearLostTag').addEventListener('click', () => {
-      const id = document.getElementById('ltOrderId').value;
+    document.getElementById('btnClearLateFine').addEventListener('click', () => {
+      const id = document.getElementById('lfOrderId').value;
       const order = state.orders.find((o) => o.id === id);
-      if (!order) return closeLostTagModal();
-      order.lostTag = false;
-      order.fineAmount = 0;
-      order.finePaid = 0;
+      if (!order) return closeLateFineModal();
+      order.latePickup = false;
+      order.lateExempt = true;
+      order.lateFineAmount = 0;
+      order.lateFinePaid = 0;
       order.finePhoto = '';
       saveOrders();
       syncOrderToCloud(order);
-      closeLostTagModal();
+      closeLateFineModal();
       renderAll();
-      showToast(`Status tag hilang ${order.tag} dibatalkan`);
+      showToast(`Denda telat ${order.tag} dibebaskan`);
     });
 
-    document.getElementById('lostTagForm').addEventListener('submit', (e) => {
+    document.getElementById('lateFineForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const id = document.getElementById('ltOrderId').value;
+      const id = document.getElementById('lfOrderId').value;
       const order = state.orders.find((o) => o.id === id);
       if (!order) return;
-      order.lostTag = true;
-      order.fineAmount = Math.max(0, parseInt(document.getElementById('ltFineAmount').value, 10) || 0);
-      order.finePaid = Math.max(0, parseInt(document.getElementById('ltFinePaid').value, 10) || 0);
-      order.finePhoto = state.ltDraftPhoto || '';
+      order.latePickup = true;
+      order.lateExempt = false;
+      order.lateFineAmount = Math.max(0, parseInt(document.getElementById('lfFineAmount').value, 10) || 0);
+      order.lateFinePaid = Math.max(0, parseInt(document.getElementById('lfFinePaid').value, 10) || 0);
+      order.finePhoto = state.lfDraftPhoto || '';
       saveOrders();
       syncOrderToCloud(order);
-      logAnalyticsEvent('lost_tag_fine', { tag: order.tag, fine: order.fineAmount });
-      closeLostTagModal();
+      closeLateFineModal();
       renderAll();
-      showToast(`Denda tag hilang ${order.tag} tersimpan`);
+      showToast(`Payment denda telat ${order.tag} tersimpan`);
+    });
+
+    document.getElementById('ordersList').addEventListener('change', (e) => {
+      const chk = e.target.closest('input[data-action="toggle-lunas"]');
+      if (!chk) return;
+      const order = state.orders.find((o) => o.id === chk.dataset.id);
+      if (!order) return;
+      if (chk.checked) {
+        order.paid = Number(order.total) || 0;
+        showToast(`${order.tag} ditandai Lunas · Siap Terima Barang`);
+      } else {
+        order.paid = Math.round((Number(order.total) || 0) / 2);
+        showToast(`${order.tag} kembali ke status DP / Booking`);
+      }
+      saveOrders();
+      syncOrderToCloud(order);
+      renderAll();
     });
 
     document.getElementById('ordersList').addEventListener('click', (e) => {
@@ -1655,30 +2092,42 @@
       const order = state.orders.find((o) => o.id === id);
       if (!order) return;
 
-      if (action === 'to-stored') {
+      if (action === 'booking-info') {
+        showToast('Centang "Lunas" terlebih dahulu untuk lanjut ke Terima Barang');
+      } else if (action === 'to-stored') {
         order.status = 'stored';
-        order.paid = order.total;
+        order.paid = Math.max(Number(order.paid) || 0, Number(order.total) || 0);
         order.storedAt = nowStamp();
         saveOrders();
         syncOrderToCloud(order);
         renderAll();
-        showToast(`${order.tag} masuk ${order.trolley} & Lunas`);
+        showToast(`${order.tag} diterima → Status: Barang dititip`);
       } else if (action === 'to-picked') {
+        const lateNow = isOrderLate(order);
         order.status = 'picked_up';
         order.pickedAt = nowStamp();
+        order.pickedAtIso = new Date().toISOString();
+        if (lateNow) {
+          order.latePickup = true;
+          order.lateFineAmount = Number(order.lateFineAmount) || LATE_FINE_FEE;
+          order.lateFinePaid = Number(order.lateFinePaid) || 0;
+        }
         saveOrders();
         syncOrderToCloud(order);
         renderAll();
-        showToast(`${order.tag} sudah diambil`);
+        showToast(lateNow
+          ? `${order.tag} (${order.name}) Selesai · Terkena denda telat Rp15.000`
+          : `${order.tag} (${order.name}) → Selesai`);
+      } else if (action === 'late-fine') {
+        openLateFineModal(order);
       } else if (action === 'undo-picked') {
         order.status = 'stored';
         order.pickedAt = '';
+        order.pickedAtIso = '';
         saveOrders();
         syncOrderToCloud(order);
         renderAll();
-        showToast(`${order.tag} dikembalikan ke Dititip`);
-      } else if (action === 'lost-tag') {
-        openLostTagModal(order);
+        showToast(`${order.tag} dikembalikan ke Barang dititip`);
       } else if (action === 'quick-photo') {
         state.quickPhotoOrderId = id;
         const inp = document.getElementById('quickPhotoInput');
@@ -1727,12 +2176,15 @@
     });
 
     document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const headers = ['Tag', 'Hari', 'Nama', 'WA', 'Troli', 'Barang', 'Tarif', 'Dibayar', 'Tag_Hilang', 'Denda', 'Denda_Dibayar', 'Status', 'Masuk', 'Diambil'];
-      const rows = state.orders.map((o) => [
-        o.tag, o.day, o.name, o.phone, o.trolley, o.item, o.total, o.paid,
-        o.lostTag ? 'Ya' : 'Tidak', o.fineAmount || 0, o.finePaid || 0,
-        o.status, o.storedAt, o.pickedAt
-      ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const headers = ['Tag', 'Hari', 'Nama', 'WA', 'Troli', 'Barang', 'Tarif', 'Dibayar', 'Telat_Ambil', 'Denda_Telat', 'Denda_Dibayar', 'Status', 'Masuk', 'Diambil'];
+      const rows = state.orders.map((o) => {
+        const late = isOrderLate(o);
+        return [
+          o.tag, o.day, o.name, o.phone, o.trolley, o.item, o.total, o.paid,
+          late ? 'Ya' : 'Tidak', late ? (o.lateFineAmount || LATE_FINE_FEE) : 0, late ? (o.lateFinePaid || 0) : 0,
+          o.status, o.storedAt, o.pickedAt
+        ].map((v) => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
+      });
       downloadFile('arirang-titip-data.csv', [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8');
       showToast('File CSV didownload');
     });
@@ -1790,6 +2242,7 @@
     document.getElementById('rateForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('rateFieldId').value;
+      const size = document.getElementById('rateFieldSize').value || 'Kecil';
       const name = document.getElementById('rateFieldName').value.trim();
       const price = Math.max(0, parseInt(document.getElementById('rateFieldPrice').value, 10) || 0);
       if (!name) return;
@@ -1797,12 +2250,12 @@
       if (id) {
         const idx = state.rates.findIndex((r) => r.id === id);
         if (idx !== -1) {
-          state.rates[idx] = { id, name, price };
+          state.rates[idx] = { id, size, name, price };
         }
-        showToast('Kategori tarif diperbarui');
+        showToast('Item tarif diperbarui');
       } else {
-        state.rates.push({ id: 'rate-' + Date.now(), name, price });
-        showToast('Kategori tarif ditambahkan');
+        state.rates.push({ id: 'rate-' + Date.now(), size, name, price });
+        showToast('Item tarif ditambahkan');
       }
       saveRates();
       syncSettingsToCloud();
@@ -1821,21 +2274,113 @@
 
       if (action === 'edit') {
         document.getElementById('rateFieldId').value = rate.id;
+        document.getElementById('rateFieldSize').value = rate.size || 'Kecil';
         document.getElementById('rateFieldName').value = rate.name;
         document.getElementById('rateFieldPrice').value = rate.price;
         document.getElementById('btnSaveRate').textContent = 'Simpan Perubahan';
         document.getElementById('btnCancelRateEdit').classList.remove('hidden');
       } else if (action === 'delete') {
-        openConfirm('Hapus Kategori', `Hapus kategori "${rate.name}"?`, 'Ya, Hapus', () => {
+        openConfirm('Hapus Item Tarif', `Hapus item "${rate.name}"?`, 'Ya, Hapus', () => {
           state.rates = state.rates.filter((r) => r.id !== id);
           saveRates();
           syncSettingsToCloud();
           resetRateForm();
           renderRatesList();
           renderPresetRates();
-          showToast('Kategori tarif dihapus');
+          showToast('Item tarif dihapus');
         });
       }
+    });
+
+    // Master Troli listeners
+    document.getElementById('btnOpenTrolleys').addEventListener('click', openTrolleysModal);
+    document.getElementById('btnKpiManageTrolleys').addEventListener('click', openTrolleysModal);
+    document.getElementById('btnManageTrolleysFromOrder').addEventListener('click', openTrolleysModal);
+    document.getElementById('btnCloseTrolleys').addEventListener('click', closeTrolleysModal);
+    document.getElementById('btnCancelTrolleyEdit').addEventListener('click', resetTrolleyForm);
+
+    document.getElementById('trolleyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('trolleyFieldId').value;
+      const name = document.getElementById('trolleyFieldName').value.trim();
+      const prefix = document.getElementById('trolleyFieldPrefix').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!name || !prefix) return;
+
+      if (id) {
+        const idx = state.trolleys.findIndex((t) => t.id === id);
+        if (idx !== -1) state.trolleys[idx] = { id, name, prefix };
+        showToast('Data troli diperbarui');
+      } else {
+        state.trolleys.push({ id: 'tr-' + Date.now(), name, prefix });
+        showToast(`${name} ditambahkan`);
+      }
+      saveTrolleys();
+      syncSettingsToCloud();
+      resetTrolleyForm();
+      renderTrolleysList();
+      renderTrolleySelectOptions();
+      renderKpis();
+    });
+
+    document.getElementById('trolleysList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-trolley-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.trolleyAction;
+      const tr = state.trolleys.find((t) => t.id === id);
+      if (!tr) return;
+
+      if (action === 'edit') {
+        document.getElementById('trolleyFieldId').value = tr.id;
+        document.getElementById('trolleyFieldName').value = tr.name;
+        document.getElementById('trolleyFieldPrefix').value = tr.prefix;
+        document.getElementById('btnSaveTrolley').textContent = 'Simpan Perubahan';
+        document.getElementById('btnCancelTrolleyEdit').classList.remove('hidden');
+      } else if (action === 'delete') {
+        if (state.trolleys.length <= 1) {
+          showToast('Minimal harus ada 1 troli aktif');
+          return;
+        }
+        openConfirm('Hapus Troli', `Hapus "${tr.name}" dari daftar?`, 'Ya, Hapus', () => {
+          state.trolleys = state.trolleys.filter((t) => t.id !== id);
+          saveTrolleys();
+          syncSettingsToCloud();
+          resetTrolleyForm();
+          renderTrolleysList();
+          renderTrolleySelectOptions();
+          renderKpis();
+          showToast('Troli dihapus');
+        });
+      }
+    });
+
+    // Schedule / Concert Timer listeners
+    document.getElementById('btnOpenSchedule').addEventListener('click', openScheduleModal);
+    document.getElementById('btnCloseSchedule').addEventListener('click', closeScheduleModal);
+    document.getElementById('btnCancelSchedule').addEventListener('click', closeScheduleModal);
+    document.getElementById('btnFilterLateUsers').addEventListener('click', () => {
+      state.statusFilter = 'late_pickup';
+      renderAll();
+    });
+
+    document.getElementById('schedDaySelect').addEventListener('change', (e) => {
+      const cfg = state.schedules[e.target.value] || DEFAULT_SCHEDULE['26 Des'];
+      document.getElementById('schedStartInput').value = cfg.start || '19:00';
+      document.getElementById('schedEndInput').value = cfg.end || '22:00';
+    });
+
+    document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const day = document.getElementById('schedDaySelect').value;
+      const start = document.getElementById('schedStartInput').value || '19:00';
+      const end = document.getElementById('schedEndInput').value || '22:00';
+      const base = DEFAULT_SCHEDULE[day] || DEFAULT_SCHEDULE['26 Des'];
+      state.schedules[day] = { ...base, start, end };
+      saveSchedules();
+      syncSettingsToCloud();
+      closeScheduleModal();
+      renderAll();
+      showToast(`Jam konser ${day} (${start} - ${end}) disimpan`);
     });
 
     document.getElementById('btnResetRates').addEventListener('click', () => {
@@ -1944,6 +2489,7 @@
     document.getElementById('btnCancelSlots').addEventListener('click', closeSlotsModal);
     document.getElementById('slotsForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!state.slots) state.slots = { ...DEFAULT_SLOTS };
       state.slots['26 Des'] = Math.max(0, parseInt(document.getElementById('slotInput26').value, 10) || 0);
       state.slots['27 Des'] = Math.max(0, parseInt(document.getElementById('slotInput27').value, 10) || 0);
       state.slots['29 Des'] = Math.max(0, parseInt(document.getElementById('slotInput29').value, 10) || 0);
@@ -1958,9 +2504,15 @@
       loadOrders();
       loadSlots();
       loadRates();
+      loadTrolleys();
+      loadSchedules();
+      renderTrolleySelectOptions();
       renderPresetRates();
       renderAll();
       initFirebaseSync();
+      setInterval(() => {
+        renderConcertTimer();
+      }, 1000);
     });
   </script>
 </body>
