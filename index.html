@@ -4,40 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>FINGTULS Tracker</title>
+  <meta name="theme-color" content="#0b5a86" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tema "Slowpitch Biru Laut": semua warna Tailwind diarahkan ke palet ini
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // netral bernuansa laut
+            slate: { 50: '#f1f8fc', 100: '#e2eff7', 200: '#c5dcea', 300: '#9dbfd3', 400: '#557286', 500: '#48657a', 600: '#38556a', 700: '#24445a', 800: '#123449', 900: '#062338', 950: '#041a2a' },
+            // dibuat lebih gelap supaya teks putih di atasnya kebaca
+            emerald: { 600: '#047857', 700: '#065f46' },
+            amber: { 500: '#b45309', 600: '#b45309', 700: '#92400e' },
+            rose: { 600: '#be123c', 700: '#9f1239' },
+            // aksen bola slowpitch
+            bola: { DEFAULT: '#dcf02f', dark: '#c6da14' }
+          },
+          fontSize: { xs: ['13px', '18px'] }
+        }
+      }
+    };
+  </script>
   <!-- Firebase SDK (App, Firestore & Analytics) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #faf8ff;
-      --text-body: #1e1b4b;
-      --brand-dark: #2e1065;
-      --brand-mid: #4c1d95;
-      --brand-main: #6d28d9;
-      --brand-hover: #5b21b6;
-      --brand-soft: #f5f3ff;
-      --brand-soft-hover: #ede9fe;
-      --brand-border: #ddd6fe;
-      --brand-text: #4c1d95;
-      --brand-subtext: #ede9fe;
-      --tag-bg: #2e1065;
-      --fab-shadow: rgba(109, 40, 217, 0.32);
+      --bg-page: #e3f1f9;
+      --text-body: #062338;
+      --brand-dark: #063a5b;
+      --brand-mid: #0b5a86;
+      --brand-main: #0b5a86;
+      --brand-hover: #084669;
+      --brand-soft: #e2f1fa;
+      --brand-soft-hover: #cde6f5;
+      --brand-border: #a3cde4;
+      --brand-text: #084669;
+      --brand-subtext: #d3ebf8;
+      --bola: #dcf02f;
+      --bola-hover: #c6da14;
+      --jahitan: #c8102e;
+      --ink: #062338;
+      --fab-shadow: rgba(6, 35, 56, 0.35);
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-body);
       -webkit-tap-highlight-color: transparent;
     }
 
     .theme-header {
-      background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand-mid) 55%, var(--brand-main) 100%);
+      background-color: var(--brand-mid);
     }
     .theme-subtext { color: var(--brand-subtext); }
     .theme-border { border-color: var(--brand-border); }
@@ -46,18 +70,50 @@
     .theme-bg-main:hover { background-color: var(--brand-hover); }
     .theme-bg-soft { background-color: var(--brand-soft); }
     .theme-bg-soft:hover { background-color: var(--brand-soft-hover); }
-    .theme-tag { background-color: var(--tag-bg); color: #ffffff; }
+    .theme-tag { background-color: var(--bola); color: var(--ink); }
     .theme-fab {
-      background-color: var(--brand-main);
-      color: #ffffff;
+      background-color: var(--bola);
+      color: var(--ink);
       box-shadow: 0 10px 22px -4px var(--fab-shadow);
     }
-    .theme-fab:hover { background-color: var(--brand-hover); }
+    .theme-fab:hover { background-color: var(--bola-hover); }
     .theme-ring:focus {
       outline: none;
       box-shadow: 0 0 0 2px var(--brand-main);
       border-color: transparent;
     }
+
+    /* Ombak di bawah header = jahitan bola */
+    .theme-header::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; top: calc(100% - 1px);
+      height: 20px;
+      pointer-events: none;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='30'><path d='M0 0 L0 13.0 L4 13.8 L8 14.6 L12 15.4 L16 16.0 L20 16.5 L24 16.8 L28 17.0 L32 17.0 L36 16.8 L40 16.5 L44 16.0 L48 15.4 L52 14.6 L56 13.8 L60 13.0 L64 12.2 L68 11.4 L72 10.6 L76 10.0 L80 9.5 L84 9.2 L88 9.0 L92 9.0 L96 9.2 L100 9.5 L104 10.0 L108 10.6 L112 11.4 L116 12.2 L120 13.0 L120 0Z' fill='%230b5a86'/><path d='M3.5 6.6L7.5 9.2L3.5 11.8M15.5 8.6L19.5 11.2L15.5 13.8M27.5 9.4L31.5 12.0L27.5 14.6M39.5 8.6L43.5 11.2L39.5 13.8M51.5 6.6L55.5 9.2L51.5 11.8M63.5 4.2L67.5 6.8L63.5 9.4M75.5 2.2L79.5 4.8L75.5 7.4M87.5 1.4L91.5 4.0L87.5 6.6M99.5 2.2L103.5 4.8L99.5 7.4M111.5 4.2L115.5 6.8L111.5 9.4' fill='none' stroke='%23dcf02f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>") repeat-x left top;
+    }
+
+    .wordmark { font-family: 'Barlow Condensed', 'Barlow', sans-serif; font-weight: 800; font-style: italic; line-height: 1; }
+    .angka { font-family: 'Barlow Semi Condensed', 'Barlow', sans-serif; font-variant-numeric: tabular-nums; }
+
+    /* Papan skor */
+    .papan { background-color: var(--ink); color: #ffffff; }
+    .papan-kotak { background-color: #0d3a57; }
+    .papan-label { color: #b9d9ea; }
+
+    /* Diamond status: base menyala sesuai progres titipan */
+    .diamond { width: 38px; height: 38px; flex-shrink: 0; }
+    .diamond .jalur { fill: none; stroke: #a3cde4; stroke-width: 2.5; }
+    .diamond .base { fill: #ffffff; stroke: #557286; stroke-width: 2; }
+    .diamond .jalur-on { fill: none; stroke: var(--brand-main); stroke-width: 3; }
+    .diamond .on { fill: var(--brand-main); stroke: var(--brand-main); }
+    .diamond .kini { fill: var(--bola); stroke: var(--ink); }
+
+    input::placeholder { color: #48657a !important; opacity: 1; }
+
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--brand-main); outline-offset: 2px; }
+    .theme-header button:focus-visible, .papan button:focus-visible { outline-color: var(--bola); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -65,36 +121,37 @@
 </head>
 <body class="min-h-screen pb-24">
   <!-- Header -->
-  <header class="sticky top-0 z-30 theme-header text-white shadow-md">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-30 theme-header text-white">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2.5">
       <div class="min-w-0">
         <div class="flex items-center gap-2">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-white/15 border border-white/25 shrink-0">
-            <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
-              <path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 7H6"/>
-            </svg>
-          </span>
+          <svg class="w-10 h-10 shrink-0" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="18.5" fill="#dcf02f" stroke="#062338" stroke-width="2"/>
+            <g fill="none" stroke="#c8102e" stroke-width="1.8" stroke-linecap="round">
+              <path d="M9 6.5C15 14 15 26 9 33.5M31 6.5C25 14 25 26 31 33.5"/>
+              <path d="M10.2 13.2l4.6-1.6M11.2 18l5-.5M11.2 22l5 .5M10.2 26.8l4.6 1.6M29.8 13.2l-4.6-1.6M28.8 18l-5-.5M28.8 22l-5 .5M29.8 26.8l-4.6 1.6"/>
+            </g>
+          </svg>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">TITIFINGTULS Tracker</h1>
+              <h1 class="wordmark text-[24px] min-[380px]:text-[29px] sm:text-[32px] text-white whitespace-nowrap">TITIFINGTULS <span class="sr-only">Tracker</span></h1>
             </div>
             <div class="flex items-center gap-1.5 mt-0.5">
-              <p class="text-[11px] font-medium theme-subtext truncate">Tracker Penitipan Barang by Fingtuls</p>
-              <span id="syncBadge" class="px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold text-white shrink-0">Menghubungkan...</span>
+              <p class="hidden sm:block text-[12px] font-medium theme-subtext truncate">Tracker Penitipan Barang by Fingtuls</p>
+              <span id="syncBadge" class="px-2 py-0.5 rounded-full bg-[#063a5b] text-[11px] font-extrabold text-white shrink-0">Menghubungkan...</span>
             </div>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnOpenTrolleys" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition">
+        <button id="btnOpenTrolleys" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#084669] hover:bg-[#063a5b] text-xs font-semibold text-white transition">
           Troli
         </button>
-        <button id="btnOpenRates" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition">
+        <button id="btnOpenRates" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#084669] hover:bg-[#063a5b] text-xs font-semibold text-white transition">
           Tarif
         </button>
-        <button id="btnOpenBackup" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-white transition">
+        <button id="btnOpenBackup" type="button" class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-[#084669] hover:bg-[#063a5b] text-xs font-semibold text-white transition">
           Backup
         </button>
         <button id="btnOpenAddTop" type="button" class="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white theme-text hover:bg-slate-50 text-xs font-extrabold shadow-sm transition">
@@ -113,77 +170,77 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
-    <!-- KPI Cards -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="kpiGrid">
-      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-[11px] font-semibold text-slate-600">Uang Masuk</span>
-        </div>
-        <div class="text-base sm:text-lg font-extrabold text-emerald-700 mt-0.5" id="kpiPaid">Rp0</div>
-        <div class="text-[11px] font-medium text-slate-500 mt-0.5" id="kpiRemaining">Sisa tagihan: Rp0</div>
-      </div>
-
-      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm col-span-2 sm:col-span-2">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-[11px] font-semibold text-slate-600">Isi Troli Aktif (Sedang Dititip)</span>
-          <button type="button" id="btnKpiManageTrolleys" class="text-[11px] font-bold theme-text hover:underline">+ Master Troli</button>
-        </div>
-        <div id="kpiTrolleysWrap" class="mt-1 flex items-center gap-2 flex-wrap"></div>
-      </div>
-
-      <div class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm col-span-2 sm:col-span-1">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-[11px] font-semibold text-slate-600">Total Order</span>
-        </div>
-        <div class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5" id="kpiTotal">0</div>
-        <div class="text-[11px] font-medium text-slate-500 mt-0.5" id="kpiBreakdown">0 DP · 0 Ambil</div>
-      </div>
-    </section>
-
+  <main class="max-w-3xl mx-auto px-4 pt-8 space-y-4">
     <!-- Waktu Konser & Hitung Telat Card -->
-    <section class="bg-white rounded-xl p-3.5 border border-slate-200/90 shadow-sm space-y-2.5" id="concertTimerCard">
+    <section class="papan rounded-2xl p-4 space-y-3" id="concertTimerCard">
       <div class="flex items-start justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-extrabold text-slate-900" id="concertTimerTitle">⏱️ Waktu Konser &amp; Batas Ambil</span>
-            <span id="concertStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-[#4c1d95]">Menunggu Konser</span>
+            <span class="text-base font-bold text-white" id="concertTimerTitle">Waktu Konser &amp; Batas Ambil</span>
+            <span id="concertStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#dcf02f] text-[#062338]">Menunggu Konser</span>
           </div>
-          <p class="text-[11px] text-slate-500 mt-0.5" id="concertScheduleInfo">Start: 19:00 · Selesai: 22:00 · Batas ambil: 23:00 (Telat +Rp15.000)</p>
+          <p class="text-[12px] papan-label mt-0.5" id="concertScheduleInfo">Start: 19:00 · Selesai: 22:00 · Batas ambil: 23:00 (Telat +Rp15.000)</p>
         </div>
-        <button id="btnOpenSchedule" type="button" class="px-2.5 py-1.5 rounded-lg theme-bg-soft theme-text border theme-border text-xs font-bold transition shrink-0">
+        <button id="btnOpenSchedule" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 theme-text text-xs font-bold transition shrink-0">
           Atur Jam
         </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2 border border-slate-200/70">
-        <div>
-          <div class="text-[10px] font-semibold text-slate-500">Start Konser</div>
-          <div class="text-sm font-extrabold text-slate-900" id="timerStartDisplay">19:00</div>
+      <div class="grid grid-cols-[1fr_1fr_1.5fr] gap-2 text-center">
+        <div class="papan-kotak rounded-md px-1 py-2">
+          <div class="text-[11px] font-semibold papan-label">Start Konser</div>
+          <div class="angka text-2xl sm:text-3xl font-bold text-white" id="timerStartDisplay">19:00</div>
         </div>
-        <div class="border-x border-slate-200">
-          <div class="text-[10px] font-semibold text-slate-500">Selesai Konser</div>
-          <div class="text-sm font-extrabold text-slate-900" id="timerEndDisplay">22:00</div>
+        <div class="papan-kotak rounded-md px-1 py-2">
+          <div class="text-[11px] font-semibold papan-label">Selesai Konser</div>
+          <div class="angka text-2xl sm:text-3xl font-bold text-white" id="timerEndDisplay">22:00</div>
         </div>
-        <div>
-          <div class="text-[10px] font-semibold text-slate-500" id="timerCountdownLabel">Hitung Waktu</div>
-          <div class="text-sm font-extrabold theme-text" id="timerCountdownDisplay">--:--:--</div>
+        <div class="papan-kotak rounded-md px-1 py-2">
+          <div class="text-[11px] font-semibold papan-label" id="timerCountdownLabel">Hitung Waktu</div>
+          <div class="angka text-2xl sm:text-3xl font-bold text-[#dcf02f]" id="timerCountdownDisplay">--:--:--</div>
         </div>
       </div>
 
       <div id="lateUsersBar" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <span class="font-extrabold text-rose-800" id="lateUsersSummary">⚠️ 0 user telat ambil (+Denda Rp15.000)</span>
-          <button type="button" id="btnFilterLateUsers" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 shrink-0">
+          <button type="button" id="btnFilterLateUsers" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[12px] font-bold hover:bg-rose-700 shrink-0">
             Lihat Daftar
           </button>
         </div>
-        <div id="lateUsersNames" class="text-[11px] text-rose-700 mt-1 font-medium"></div>
+        <div id="lateUsersNames" class="text-[12px] text-rose-700 mt-1 font-medium"></div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="kpiGrid">
+      <div class="bg-white rounded-xl p-3 border border-slate-200">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[12px] font-semibold text-slate-600">Uang Masuk</span>
+        </div>
+        <div class="angka text-2xl font-bold text-emerald-700 mt-0.5" id="kpiPaid">Rp0</div>
+        <div class="text-[12px] font-medium text-slate-500 mt-0.5" id="kpiRemaining">Sisa tagihan: Rp0</div>
+      </div>
+
+      <div class="bg-white rounded-xl p-3 border border-slate-200">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[12px] font-semibold text-slate-600">Total Order</span>
+        </div>
+        <div class="angka text-2xl font-bold text-slate-900 mt-0.5" id="kpiTotal">0</div>
+        <div class="text-[12px] font-medium text-slate-500 mt-0.5" id="kpiBreakdown">0 DP · 0 Ambil</div>
+      </div>
+
+      <div class="bg-white rounded-xl p-3 border border-slate-200 col-span-2 sm:col-span-2">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[12px] font-semibold text-slate-600">Isi Troli Aktif (Sedang Dititip)</span>
+          <button type="button" id="btnKpiManageTrolleys" class="text-[12px] font-bold theme-text hover:underline">+ Master Troli</button>
+        </div>
+        <div id="kpiTrolleysWrap" class="mt-1 flex items-center gap-2 flex-wrap"></div>
       </div>
     </section>
 
     <!-- Slot Kuota Card -->
-    <section class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm space-y-2" id="slotCard">
+    <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2" id="slotCard">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-xl theme-bg-soft border theme-border flex items-center justify-center shrink-0">
@@ -193,10 +250,10 @@
             </svg>
           </div>
           <div class="min-w-0">
-            <div class="text-[11px] font-semibold text-slate-600" id="slotLabel">Sisa Slot Penitipan</div>
+            <div class="text-[12px] font-semibold text-slate-600" id="slotLabel">Sisa Slot Penitipan</div>
             <div class="flex items-baseline gap-2 flex-wrap">
-              <span class="text-base font-extrabold theme-text" id="slotRemainingText">0 / 0</span>
-              <span class="text-[11px] font-medium text-slate-500" id="slotUsedText">(0 terpakai)</span>
+              <span class="angka text-2xl font-bold theme-text" id="slotRemainingText">0 / 0</span>
+              <span class="text-[12px] font-medium text-slate-500" id="slotUsedText">(0 terpakai)</span>
             </div>
           </div>
         </div>
@@ -207,11 +264,11 @@
       <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
         <div id="slotProgressBar" class="h-full rounded-full theme-bg-main transition-all duration-300" style="width: 0%"></div>
       </div>
-      <div id="slotPerDayPills" class="flex items-center gap-1.5 flex-wrap text-[11px]"></div>
+      <div id="slotPerDayPills" class="flex items-center gap-1.5 flex-wrap text-[12px]"></div>
     </section>
 
     <!-- Search & Status Filter -->
-    <section class="bg-white rounded-xl p-3 border border-slate-200/90 shadow-sm space-y-2.5">
+    <section class="bg-white rounded-xl p-3 border border-slate-200 space-y-2.5">
       <div class="relative">
         <input
           id="searchInput"
@@ -242,14 +299,14 @@
     id="btnOpenAddFab"
     type="button"
     aria-label="Tambah Penitipan"
-    class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-3 rounded-full theme-fab text-white font-bold text-sm active:scale-95 transition"
+    class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-3 rounded-full theme-fab font-bold text-sm active:scale-95 transition"
   >
     <span class="text-lg leading-none">+</span>
     <span>Tambah Titipan</span>
   </button>
 
   <!-- Modal: Add / Edit Order -->
-  <div id="orderModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+  <div id="orderModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 z-10 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -289,7 +346,7 @@
         <div>
           <div class="flex items-center justify-between mb-1">
             <label class="text-xs font-semibold text-slate-600">Pilih Jumlah Item Barang (Besar / Kecil)</label>
-            <button id="btnManageRatesFromOrder" type="button" class="text-[11px] font-bold theme-text hover:underline">Atur Master Tarif</button>
+            <button id="btnManageRatesFromOrder" type="button" class="text-[12px] font-bold theme-text hover:underline">Atur Master Tarif</button>
           </div>
           <div class="space-y-1.5 mb-2.5" id="presetRates"></div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Barang yang Dititip *</label>
@@ -300,7 +357,7 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="text-xs font-semibold text-slate-600">Pilih Troli</label>
-              <button id="btnManageTrolleysFromOrder" type="button" class="text-[11px] font-bold theme-text hover:underline">+ Troli</button>
+              <button id="btnManageTrolleysFromOrder" type="button" class="text-[12px] font-bold theme-text hover:underline">+ Troli</button>
             </div>
             <select id="fieldTrolley" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 bg-white theme-ring"></select>
           </div>
@@ -337,7 +394,7 @@
             </button>
             <div id="orderPhotoPreviewWrap" class="hidden items-center gap-2">
               <img id="orderPhotoPreviewImg" alt="Preview foto barang" class="w-12 h-12 rounded-lg object-cover border theme-border" />
-              <button id="btnRemoveOrderPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
+              <button id="btnRemoveOrderPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[12px] font-semibold hover:bg-rose-50">Hapus</button>
             </div>
           </div>
         </div>
@@ -349,26 +406,26 @@
               <input id="fieldLatePickup" type="checkbox" class="w-4 h-4 rounded accent-amber-600" />
               <span class="text-xs font-bold text-amber-900">⏰ Lewat 1 Jam Selesai Konser (Denda Rp15.000)</span>
             </div>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Denda Telat</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Denda Telat</span>
           </label>
 
           <div id="lateFineFields" class="hidden space-y-2.5 pt-1 border-t border-amber-200/80">
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-semibold text-amber-950 mb-1">Nominal Denda (Rp)</label>
+                <label class="block text-[12px] font-semibold text-amber-950 mb-1">Nominal Denda (Rp)</label>
                 <input id="fieldLateFineAmount" type="number" min="0" step="1000" value="15000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-amber-200 bg-white focus:ring-2 focus:ring-amber-500" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-amber-950 mb-1">Denda Dibayar (Rp)</label>
+                <label class="block text-[12px] font-semibold text-amber-950 mb-1">Denda Dibayar (Rp)</label>
                 <div class="flex gap-1">
                   <input id="fieldLateFinePaid" type="number" min="0" step="1000" value="0" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-amber-200 bg-white focus:ring-2 focus:ring-amber-500" />
-                  <button id="btnPayLateFineFull" type="button" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 shrink-0">Lunas</button>
+                  <button id="btnPayLateFineFull" type="button" class="px-2 py-1.5 rounded-lg bg-emerald-600 text-white text-[12px] font-bold hover:bg-emerald-700 shrink-0">Lunas</button>
                 </div>
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-semibold text-amber-950 mb-1">Foto Bukti Payment Denda Telat (QRIS / Transfer / Cash)</label>
+              <label class="block text-[12px] font-semibold text-amber-950 mb-1">Foto Bukti Payment Denda Telat (QRIS / Transfer / Cash)</label>
               <input id="fieldFinePhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
               <div class="flex items-center gap-2">
                 <button id="btnPickFinePhoto" type="button" class="px-3 py-1.5 rounded-lg border border-amber-300 bg-white text-amber-900 text-xs font-bold hover:bg-amber-100 transition">
@@ -376,7 +433,7 @@
                 </button>
                 <div id="finePhotoPreviewWrap" class="hidden items-center gap-2">
                   <img id="finePhotoPreviewImg" alt="Preview bukti bayar denda" class="w-12 h-12 rounded-lg object-cover border border-amber-300" />
-                  <button id="btnRemoveFinePhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 bg-white text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
+                  <button id="btnRemoveFinePhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 bg-white text-rose-600 text-[12px] font-semibold hover:bg-rose-50">Hapus</button>
                 </div>
               </div>
             </div>
@@ -392,12 +449,12 @@
   </div>
 
   <!-- Modal: Quick Denda Telat Ambil (> 1 Jam Selesai Konser) & Bukti Payment -->
-  <div id="lateFineModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/55 p-0 sm:p-4">
+  <div id="lateFineModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold">⏰ Denda Telat Ambil (&gt; 1 Jam Selesai Konser)</h3>
-          <p id="lateFineModalSubtitle" class="text-[11px] text-amber-100"></p>
+          <h3 class="text-base font-bold">Denda Telat Ambil (&gt; 1 Jam Selesai Konser)</h3>
+          <p id="lateFineModalSubtitle" class="text-[12px] text-amber-100"></p>
         </div>
         <button id="btnCloseLateFineModal" type="button" class="p-1.5 rounded-lg text-amber-100 hover:text-white hover:bg-amber-700">✕</button>
       </div>
@@ -427,7 +484,7 @@
             </button>
             <div id="lfPhotoPreviewWrap" class="hidden items-center gap-2">
               <img id="lfPhotoPreviewImg" alt="Bukti payment denda telat" class="w-14 h-14 rounded-xl object-cover border border-amber-200" />
-              <button id="btnRemoveLfPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[11px] font-semibold hover:bg-rose-50">Hapus</button>
+              <button id="btnRemoveLfPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[12px] font-semibold hover:bg-rose-50">Hapus</button>
             </div>
           </div>
         </div>
@@ -441,7 +498,7 @@
   </div>
 
   <!-- Modal: Confirm Delete -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#041a2a]/70 p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl p-4 space-y-3 shadow-xl">
       <h3 class="text-sm font-bold text-slate-900" id="confirmTitle">Konfirmasi</h3>
       <p class="text-xs text-slate-600" id="confirmDesc">Yakin mau hapus data ini?</p>
@@ -453,7 +510,7 @@
   </div>
 
   <!-- Modal: Backup & Export -->
-  <div id="backupModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Backup &amp; Kelola Data</h3>
@@ -476,7 +533,7 @@
   </div>
 
   <!-- Modal: CRUD Kategori & Tarif -->
-  <div id="ratesModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+  <div id="ratesModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Master Tarif Item (Besar / Kecil)</h3>
@@ -487,18 +544,18 @@
           <input type="hidden" id="rateFieldId" />
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ukuran *</label>
+              <label class="block text-[12px] font-semibold text-slate-600 mb-1">Ukuran *</label>
               <select id="rateFieldSize" class="w-full px-2 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
                 <option value="Kecil">Barang Kecil</option>
                 <option value="Besar">Barang Besar</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Item *</label>
+              <label class="block text-[12px] font-semibold text-slate-600 mb-1">Nama Item *</label>
               <input id="rateFieldName" type="text" required placeholder="cth: Ransel" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tarif (Rp) *</label>
+              <label class="block text-[12px] font-semibold text-slate-600 mb-1">Tarif (Rp) *</label>
               <input id="rateFieldPrice" type="number" min="0" step="1000" required placeholder="15000" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
             </div>
           </div>
@@ -518,7 +575,7 @@
   </div>
 
   <!-- Modal: Master Troli -->
-  <div id="trolleysModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+  <div id="trolleysModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Master Troli Penitipan</h3>
@@ -529,11 +586,11 @@
           <input type="hidden" id="trolleyFieldId" />
           <div class="grid grid-cols-3 gap-2">
             <div class="col-span-2">
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Troli *</label>
+              <label class="block text-[12px] font-semibold text-slate-600 mb-1">Nama Troli *</label>
               <input id="trolleyFieldName" type="text" required placeholder="cth: Troli C" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kode Awal Tag *</label>
+              <label class="block text-[12px] font-semibold text-slate-600 mb-1">Kode Awal Tag *</label>
               <input id="trolleyFieldPrefix" type="text" maxlength="4" required placeholder="cth: C" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white uppercase theme-ring" />
             </div>
           </div>
@@ -549,7 +606,7 @@
   </div>
 
   <!-- Modal: Atur Jam Konser -->
-  <div id="scheduleModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+  <div id="scheduleModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Atur Waktu Konser</h3>
@@ -587,12 +644,12 @@
   <input id="quickPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
 
   <!-- Modal: Preview & Share Foto -->
-  <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+  <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#041a2a]/85 p-4">
     <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 id="photoModalTitle" class="text-sm font-bold text-slate-900">Foto Barang</h3>
-          <p id="photoModalSubtitle" class="text-[11px] text-slate-500"></p>
+          <p id="photoModalSubtitle" class="text-[12px] text-slate-500"></p>
         </div>
         <button id="btnClosePhotoModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
       </div>
@@ -607,7 +664,7 @@
   </div>
 
   <!-- Modal: Atur Slot Per Hari -->
-  <div id="slotsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
+  <div id="slotsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Atur Kuota Slot per Hari</h3>
@@ -908,13 +965,13 @@
       if (!el) return;
       if (status === 'online') {
         el.textContent = 'Firebase Sync';
-        el.className = 'px-2 py-0.5 rounded-full bg-emerald-400/25 text-[10px] font-extrabold text-emerald-100 shrink-0';
+        el.className = 'px-2 py-0.5 rounded-full bg-[#063a5b] text-[11px] font-extrabold text-emerald-100 shrink-0';
       } else if (status === 'error') {
         el.textContent = 'Offline / Lokal';
-        el.className = 'px-2 py-0.5 rounded-full bg-amber-400/25 text-[10px] font-extrabold text-amber-100 shrink-0';
+        el.className = 'px-2 py-0.5 rounded-full bg-[#063a5b] text-[11px] font-extrabold text-amber-100 shrink-0';
       } else {
         el.textContent = 'Menghubungkan...';
-        el.className = 'px-2 py-0.5 rounded-full bg-white/20 text-[10px] font-extrabold text-white shrink-0';
+        el.className = 'px-2 py-0.5 rounded-full bg-[#063a5b] text-[11px] font-extrabold text-white shrink-0';
       }
     }
 
@@ -1142,11 +1199,11 @@
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-800">${escapeHtml(t.name)}</div>
-            <div class="text-[11px] font-semibold theme-text">Kode Tag: ${escapeHtml(t.prefix)}-01, ${escapeHtml(t.prefix)}-02...</div>
+            <div class="text-[12px] font-semibold theme-text">Kode Tag: ${escapeHtml(t.prefix)}-01, ${escapeHtml(t.prefix)}-02...</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-trolley-action="edit" data-id="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
-            <button type="button" data-trolley-action="delete" data-id="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+            <button type="button" data-trolley-action="edit" data-id="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+            <button type="button" data-trolley-action="delete" data-id="${escapeHtml(t.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-[12px] font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
           </div>
         </div>
       `).join('');
@@ -1217,7 +1274,7 @@
       const { cfg, startDt, endDt, deadlineDt } = getConcertBounds(activeDay);
       const now = new Date();
 
-      document.getElementById('concertTimerTitle').textContent = `⏱️ Waktu Konser · ${activeDay}`;
+      document.getElementById('concertTimerTitle').textContent = `Waktu Konser · ${activeDay}`;
       document.getElementById('timerStartDisplay').textContent = cfg.start;
       document.getElementById('timerEndDisplay').textContent = cfg.end;
       const deadlineStr = `${String(deadlineDt.getHours()).padStart(2, '0')}:${String(deadlineDt.getMinutes()).padStart(2, '0')}`;
@@ -1230,28 +1287,28 @@
 
       if (now < startDt) {
         badge.textContent = 'Belum Mulai';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700';
         labelEl.textContent = 'Menuju Start';
         valEl.textContent = formatDuration(startDt - now);
-        valEl.className = 'text-sm font-extrabold text-slate-800';
+        valEl.className = 'angka text-2xl sm:text-3xl font-bold text-[#dcf02f]';
       } else if (now >= startDt && now <= endDt) {
         badge.textContent = 'Konser Berlangsung';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-100 text-[#4c1d95]';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#dcf02f] text-[#062338]';
         labelEl.textContent = 'Sisa Durasi Konser';
         valEl.textContent = formatDuration(endDt - now);
-        valEl.className = 'text-sm font-extrabold theme-text';
+        valEl.className = 'angka text-2xl sm:text-3xl font-bold text-[#dcf02f]';
       } else if (now > endDt && now <= deadlineDt) {
         badge.textContent = 'Masa Pengambilan (1 Jam)';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900';
         labelEl.textContent = 'Sisa Batas Ambil';
         valEl.textContent = formatDuration(deadlineDt - now);
-        valEl.className = 'text-sm font-extrabold text-amber-700';
+        valEl.className = 'angka text-2xl sm:text-3xl font-bold text-[#ffc65c]';
       } else {
         badge.textContent = 'Lewat Batas Ambil';
-        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800';
         labelEl.textContent = 'Telat Sejak Selesai';
         valEl.textContent = '+' + formatDuration(now - deadlineDt);
-        valEl.className = 'text-sm font-extrabold text-rose-600';
+        valEl.className = 'angka text-2xl sm:text-3xl font-bold text-[#ffb3bf]';
       }
 
       const scoped = state.orders.filter((o) => state.dayFilter === 'all' || o.day === state.dayFilter);
@@ -1300,23 +1357,23 @@
     function renderPresetRates() {
       const container = document.getElementById('presetRates');
       if (!state.rates.length) {
-        container.innerHTML = '<div class="text-[11px] text-slate-400 py-1">Belum ada preset tarif. Klik "Atur Master Tarif" untuk menambah.</div>';
+        container.innerHTML = '<div class="text-[12px] text-slate-400 py-1">Belum ada preset tarif. Klik "Atur Master Tarif" untuk menambah.</div>';
         return;
       }
       container.innerHTML = state.rates.map((r) => {
         const qty = Math.max(0, Number(state.selectedItemsQty[r.id]) || 0);
         const isLarge = r.size === 'Besar';
         const sizeBadge = isLarge
-          ? '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-[#4c1d95] text-[10px] font-bold">Besar</span>'
-          : '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Kecil</span>';
+          ? '<span class="px-1.5 py-0.5 rounded bg-[#084669] text-white text-[11px] font-bold">Besar</span>'
+          : '<span class="px-1.5 py-0.5 rounded bg-[#cde6f5] text-[#084669] text-[11px] font-bold">Kecil</span>';
         return `
-          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${qty > 0 ? 'border-purple-400 bg-purple-50/50' : 'border-slate-200 bg-white'}">
+          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${qty > 0 ? 'border-[#0b5a86] bg-[#e2f1fa]' : 'border-slate-200 bg-white'}">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${sizeBadge}
                 <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</span>
               </div>
-              <div class="text-[11px] font-semibold theme-text mt-0.5">${formatRp(r.price)} / item</div>
+              <div class="text-[12px] font-semibold theme-text mt-0.5">${formatRp(r.price)} / item</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" data-qty-action="dec" data-rate-id="${escapeHtml(r.id)}" class="w-7 h-7 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-sm hover:bg-slate-100">−</button>
@@ -1338,14 +1395,14 @@
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${r.size === 'Besar' ? 'bg-purple-100 text-[#4c1d95]' : 'bg-sky-100 text-sky-800'}">${escapeHtml(r.size || 'Kecil')}</span>
+              <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${r.size === 'Besar' ? 'bg-[#084669] text-white' : 'bg-[#cde6f5] text-[#084669]'}">${escapeHtml(r.size || 'Kecil')}</span>
               <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</span>
             </div>
-            <div class="text-[11px] font-semibold theme-text mt-0.5">${formatRp(r.price)}</div>
+            <div class="text-[12px] font-semibold theme-text mt-0.5">${formatRp(r.price)}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-rate-action="edit" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
-            <button type="button" data-rate-action="delete" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+            <button type="button" data-rate-action="edit" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+            <button type="button" data-rate-action="delete" data-id="${escapeHtml(r.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-[12px] font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
           </div>
         </div>
       `).join('');
@@ -1476,9 +1533,9 @@
       document.querySelectorAll('.day-tab').forEach((btn) => {
         const active = btn.dataset.day === state.dayFilter;
         if (active) {
-          btn.className = 'day-tab px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap bg-white text-[#4c1d95] shadow-sm transition';
+          btn.className = 'day-tab px-3 py-1 rounded-full text-xs font-extrabold whitespace-nowrap bg-[#dcf02f] text-[#062338] transition';
         } else {
-          btn.className = 'day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-white/15 text-white hover:bg-white/25 transition';
+          btn.className = 'day-tab px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-[#084669] text-white hover:bg-[#063a5b] transition';
         }
       });
 
@@ -1549,7 +1606,7 @@
       if (list.length === 0) {
         container.innerHTML = `
           <div class="bg-white rounded-2xl p-8 text-center border border-dashed theme-border">
-            <div class="flex justify-center mb-2"><span class="text-2xl">🎒</span></div>
+            <div class="flex justify-center mb-2"><svg class="w-12 h-12" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#dcf02f" stroke="#062338" stroke-width="2"/><g fill="none" stroke="#c8102e" stroke-width="1.8" stroke-linecap="round"><path d="M9 6.5C15 14 15 26 9 33.5M31 6.5C25 14 25 26 31 33.5"/><path d="M10.2 13.2l4.6-1.6M11.2 18l5-.5M11.2 22l5 .5M10.2 26.8l4.6 1.6M29.8 13.2l-4.6-1.6M28.8 18l-5-.5M28.8 22l-5 .5M29.8 26.8l-4.6 1.6"/></g></svg></div>
             <div class="text-sm font-bold text-slate-800">Belum ada data di filter ini</div>
             <div class="text-xs text-slate-500 mt-1">Tap "+ Tambah Titipan" di kanan bawah untuk catat booking atau penitipan baru.</div>
           </div>
@@ -1557,10 +1614,21 @@
         return;
       }
 
+      // Diamond slowpitch: booking = base 1, dititip = base 2, selesai = home
+      const diamond = (status) => {
+        const n = { dp: 1, stored: 2, picked_up: 3 }[status] || 0;
+        const base = (x, y, cls) => `<rect class="base ${cls}" x="${x - 4}" y="${y - 4}" width="8" height="8" transform="rotate(45 ${x} ${y})"/>`;
+        const run = { 1: 'M20 33L33 20', 2: 'M20 33L33 20L20 7', 3: 'M20 33L33 20L20 7L7 20Z' }[n] || '';
+        return `<svg class="diamond" viewBox="0 0 40 40" aria-hidden="true">
+          <path class="jalur" d="M20 33L33 20L20 7L7 20Z"/><path class="jalur-on" d="${run}"/>
+          ${base(7, 20, n === 3 ? 'on' : '')}${base(33, 20, n === 1 ? 'kini' : n > 1 ? 'on' : '')}${base(20, 7, n === 2 ? 'kini' : n > 2 ? 'on' : '')}${base(20, 33, n === 3 ? 'kini' : 'on')}
+        </svg>`;
+      };
+
       const statusBadge = {
-        dp: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">1. Booking / DP</span>',
-        stored: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold theme-bg-soft theme-text border theme-border">2. Barang Dititip</span>',
-        picked_up: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-900">3. Selesai</span>'
+        dp: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-amber-100 text-amber-900">1. Booking / DP</span>',
+        stored: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold theme-bg-soft theme-text border theme-border">2. Barang Dititip</span>',
+        picked_up: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-900">3. Selesai</span>'
       };
 
       container.innerHTML = list.map((o) => {
@@ -1593,7 +1661,7 @@
           }
         } else if (o.status === 'stored') {
           actionButtonsHtml = `
-            <button type="button" data-action="to-picked" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
+            <button type="button" data-action="to-picked" data-id="${escapeHtml(o.id)}" class="flex-1 basis-full sm:basis-0 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
               Barang Diambil · ${escapeHtml(o.name)}
             </button>
           `;
@@ -1616,7 +1684,7 @@
 
         const itemsPills = Array.isArray(o.itemsBreakdown) && o.itemsBreakdown.length
           ? `<div class="flex items-center gap-1 flex-wrap mt-1">${o.itemsBreakdown.map((it) =>
-              `<span class="px-1.5 py-0.5 rounded bg-purple-100/80 text-[#4c1d95] text-[10px] font-bold">${it.qty}x ${escapeHtml(it.name)}</span>`
+              `<span class="px-1.5 py-0.5 rounded theme-bg-soft theme-text text-[11px] font-bold">${it.qty}x ${escapeHtml(it.name)}</span>`
             ).join('')}</div>`
           : '';
 
@@ -1625,38 +1693,38 @@
             <div class="min-w-0 flex-1 space-y-0.5">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-extrabold text-amber-900">⏰ TELAT AMBIL (&gt; 1 Jam Selesai Konser)</span>
-                <span class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold">Denda ${formatRp(fin.lateTotal)}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[11px] font-bold">Denda ${formatRp(fin.lateTotal)}</span>
                 ${fin.lateSisa > 0
-                  ? `<span class="text-[11px] font-bold text-rose-700">· Belum bayar ${formatRp(fin.lateSisa)}</span>`
-                  : `<span class="text-[11px] font-bold text-emerald-700">· Lunas ✓</span>`}
+                  ? `<span class="text-[12px] font-bold text-rose-700">· Belum bayar ${formatRp(fin.lateSisa)}</span>`
+                  : `<span class="text-[12px] font-bold text-emerald-700">· Lunas ✓</span>`}
               </div>
-              <div class="text-[11px] text-amber-900/80">
+              <div class="text-[12px] text-amber-900">
                 ${o.finePhoto ? 'Bukti payment terlampir (tap foto untuk perbesar)' : 'Belum ada foto bukti payment denda'}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               ${o.finePhoto ? `<button type="button" data-action="view-fine-photo" data-id="${escapeHtml(o.id)}" aria-label="Lihat bukti payment denda"><img src="${o.finePhoto}" alt="Bukti denda ${escapeHtml(o.tag)}" class="w-11 h-11 rounded-lg object-cover border border-amber-300" /></button>` : ''}
-              <button type="button" data-action="late-fine" data-id="${escapeHtml(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-[11px] font-bold hover:bg-amber-700 transition">
-                ${o.finePhoto || fin.lateSisa === 0 ? 'Payment' : '📷 Payment'}
+              <button type="button" data-action="late-fine" data-id="${escapeHtml(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-[12px] font-bold hover:bg-amber-700 transition">
+                Payment
               </button>
             </div>
           </div>
         ` : '';
 
         return `
-          <article class="bg-white rounded-2xl p-3.5 border ${fin.lateActive ? 'border-amber-300' : 'border-slate-200/90'} shadow-sm space-y-2.5">
+          <article class="bg-white rounded-2xl p-3.5 border ${fin.lateActive ? 'border-amber-300' : 'border-slate-200'} space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${fin.lateActive ? 'bg-amber-600 text-white' : 'theme-tag'} text-xs font-extrabold tracking-wide shrink-0">${escapeHtml(o.tag)}</span>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg ${fin.lateActive ? 'bg-amber-600 text-white' : 'theme-tag'} angka text-lg font-extrabold shrink-0">${escapeHtml(o.tag)}</span>
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.name)}</span>
-                    <span class="text-[11px] font-semibold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(o.day)}</span>
+                    <span class="text-base font-bold text-slate-900 truncate">${escapeHtml(o.name)}</span>
+                    <span class="text-[12px] font-semibold text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded">${escapeHtml(o.day)}</span>
                   </div>
-                  <div class="text-[11px] font-medium text-slate-500">${escapeHtml(o.trolley)} · ${timeNote}</div>
+                  <div class="text-[12px] font-medium text-slate-500">${escapeHtml(o.trolley)} · ${timeNote}</div>
                 </div>
               </div>
-              <div class="shrink-0">${statusBadge[o.status] || ''}</div>
+              <div class="shrink-0 flex flex-col sm:flex-row-reverse items-end sm:items-center gap-1 sm:gap-2">${diamond(o.status)}${statusBadge[o.status] || ''}</div>
             </div>
 
             <div class="flex items-center justify-between gap-2.5 text-xs text-slate-800 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200/70">
@@ -1672,7 +1740,7 @@
             <div class="flex items-center justify-between text-xs pt-0.5">
               <div>
                 <span class="text-slate-600">Total${fin.lateActive ? ' (+Denda Telat)' : ''}:</span> <span class="font-bold text-slate-900">${formatRp(fin.grandTotal)}</span>
-                <span class="text-slate-300 mx-1">|</span>
+                <span class="text-slate-400 mx-1">|</span>
                 <span class="text-slate-600">Bayar:</span> <span class="font-bold text-emerald-700">${formatRp(fin.grandPaid)}</span>
               </div>
               <div>
