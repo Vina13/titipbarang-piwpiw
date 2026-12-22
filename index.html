@@ -815,8 +815,21 @@
     ];
 
     const DEFAULT_RATES = [
-      { id: 'rate-1', size: 'Kecil', name: 'Barang Kecil (Ransel / Tote)', price: 15000 },
-      { id: 'rate-2', size: 'Besar', name: 'Barang Besar (Koper / Duffel)', price: 30000 }
+      { id: 'std-kecil-1', size: 'Kecil', name: 'Pouch (makeup, kabel)', price: 15000 },
+      { id: 'std-kecil-2', size: 'Kecil', name: 'Totebag ukuran A4', price: 15000 },
+      { id: 'std-kecil-3', size: 'Kecil', name: 'Tripod kecil / tongsis', price: 15000 },
+      { id: 'std-kecil-4', size: 'Kecil', name: 'Payung lipat', price: 15000 },
+      { id: 'std-kecil-5', size: 'Kecil', name: 'Tumbler / botol minum kosong', price: 15000 },
+      { id: 'std-kecil-6', size: 'Kecil', name: 'Kantong merch kecil (photocard, freebies)', price: 15000 },
+      { id: 'std-kecil-7', size: 'Kecil', name: 'Tas / case lightstick', price: 15000 },
+      { id: 'std-kecil-8', size: 'Kecil', name: 'Kipas portable', price: 15000 },
+      { id: 'std-kecil-9', size: 'Kecil', name: 'Parfum', price: 15000 },
+      { id: 'std-besar-1', size: 'Besar', name: 'Ransel / backpack', price: 30000 },
+      { id: 'std-besar-2', size: 'Besar', name: 'Jaket, hoodie, sweater', price: 30000 },
+      { id: 'std-besar-3', size: 'Besar', name: 'Tas selempang lebih besar dari A4', price: 30000 },
+      { id: 'std-besar-4', size: 'Besar', name: 'Totebag besar / shopping bag merch', price: 30000 },
+      { id: 'std-besar-5', size: 'Besar', name: 'Sepatu', price: 30000 },
+      { id: 'std-koper-1', size: 'Koper', name: 'Koper kabin 18–24 inci', price: 45000 }
     ];
 
     const SAMPLE_ORDERS = [
@@ -1796,32 +1809,51 @@
       document.getElementById('fieldTotal').value = sum;
     }
 
+    // Urut sesuai Master Kategori, dengan tarif tanpa kategori di akhir
+    function groupByCategory(items) {
+      const names = [...new Set([...state.categories.map((c) => c.name), ...items.map((x) => x.size || 'Kecil')])];
+      return names
+        .map((name) => ({ name, items: items.filter((x) => (x.size || 'Kecil') === name) }))
+        .filter((g) => g.items.length);
+    }
+
     function renderPresetRates() {
       const container = document.getElementById('presetRates');
-      if (!state.rates.length) {
+      if (!state.rates.length && !state.orphanItems.length) {
         container.innerHTML = '<div class="text-[12px] text-slate-400 py-1">Belum ada preset tarif. Klik "Atur Master Tarif" untuk menambah.</div>';
         return;
       }
-      container.innerHTML = state.rates.map((r) => {
-        const qty = Math.max(0, Number(state.selectedItemsQty[r.id]) || 0);
-        const sizeBadge = categoryBadge(r.size);
-        return `
-          <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${qty > 0 ? 'border-[#0b5a86] bg-[#e2f1fa]' : 'border-slate-200 bg-white'}">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                ${sizeBadge}
-                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</span>
-              </div>
-              <div class="text-[12px] font-semibold theme-text mt-0.5">${formatRp(r.price)} / item</div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" data-qty-action="dec" data-rate-id="${escapeHtml(r.id)}" class="w-7 h-7 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-sm hover:bg-slate-100">−</button>
-              <span class="w-6 text-center text-xs font-extrabold text-slate-900">${qty}</span>
-              <button type="button" data-qty-action="inc" data-rate-id="${escapeHtml(r.id)}" class="w-7 h-7 rounded-lg theme-bg-main text-white font-extrabold text-sm">+</button>
-            </div>
+      const row = (r, qty) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 ${qty > 0 ? 'bg-[#e2f1fa]' : 'bg-white'}">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-800 break-words">${escapeHtml(r.name)}</div>
+            <div class="text-[12px] font-semibold theme-text">${formatRp(r.price)}</div>
           </div>
-        `;
-      }).join('');
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-qty-action="dec" data-rate-id="${escapeHtml(r.id)}" aria-label="Kurangi ${escapeHtml(r.name)}" class="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-700 font-extrabold text-sm hover:bg-slate-100">−</button>
+            <span class="w-6 text-center text-xs font-extrabold text-slate-900">${qty}</span>
+            <button type="button" data-qty-action="inc" data-rate-id="${escapeHtml(r.id)}" aria-label="Tambah ${escapeHtml(r.name)}" class="w-8 h-8 rounded-lg theme-bg-main text-white font-extrabold text-sm">+</button>
+          </div>
+        </div>`;
+      const group = (title, rows, count) => `
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-slate-100">
+            ${title}
+            ${count ? `<span class="text-[12px] font-bold theme-text">${count} barang</span>` : ''}
+          </div>
+          <div class="divide-y divide-slate-100">${rows}</div>
+        </div>`;
+      const qtyOf = (r) => Math.max(0, Number(state.selectedItemsQty[r.id]) || 0);
+      const old = state.orphanItems;
+      container.innerHTML = (old.length ? group(
+        '<span class="text-[12px] font-bold text-amber-800">Tarif lama di order ini</span>',
+        old.map((it) => row(it, Number(it.qty) || 0)).join(''),
+        old.reduce((sum, it) => sum + (Number(it.qty) || 0), 0)
+      ) : '') + groupByCategory(state.rates).map((g) => group(
+        categoryBadge(g.name),
+        g.items.map((r) => row(r, qtyOf(r))).join(''),
+        g.items.reduce((sum, r) => sum + qtyOf(r), 0)
+      )).join('');
     }
 
     function renderRatesList() {
@@ -1830,12 +1862,12 @@
         container.innerHTML = '<div class="text-center text-xs text-slate-400 py-4 border border-dashed border-slate-200 rounded-xl">Belum ada kategori tarif.</div>';
         return;
       }
-      container.innerHTML = state.rates.map((r) => `
+      container.innerHTML = groupByCategory(state.rates).flatMap((g) => g.items).map((r) => `
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               ${categoryBadge(r.size)}
-              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</span>
+              <span class="text-xs font-bold text-slate-800 break-words min-w-0">${escapeHtml(r.name)}</span>
             </div>
             <div class="text-[12px] font-semibold theme-text mt-0.5">${formatRp(r.price)}</div>
           </div>
@@ -2498,6 +2530,14 @@
       if (!btn) return;
       const rateId = btn.dataset.rateId;
       const action = btn.dataset.qtyAction;
+      const old = state.orphanItems.find((it) => it.id === rateId);
+      if (old) {
+        const qty = Math.max(0, (Number(old.qty) || 0) + (action === 'inc' ? 1 : -1));
+        state.orphanItems = state.orphanItems.map((it) => (it === old ? { ...it, qty } : it));
+        renderPresetRates();
+        recalculateOrderTotalFromItems();
+        return;
+      }
       const cur = Math.max(0, Number(state.selectedItemsQty[rateId]) || 0);
       state.selectedItemsQty[rateId] = action === 'inc' ? cur + 1 : Math.max(0, cur - 1);
       renderPresetRates();
@@ -2528,7 +2568,7 @@
           qty: Math.max(0, Number(state.selectedItemsQty[r.id]) || 0)
         }))
         .filter((x) => x.qty > 0)
-        .concat(state.orphanItems);
+        .concat(state.orphanItems.filter((it) => Number(it.qty) > 0));
       if (!itemsBreakdown.length && state.rates.length && (status === 'stored' || status === 'picked_up')) {
         showToast('Pilih jumlah barang dulu');
         return;
@@ -3064,13 +3104,21 @@
     });
 
     document.getElementById('btnResetRates').addEventListener('click', () => {
-      state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
-      saveRates();
-      syncSettingsToCloud();
-      resetRateForm();
-      renderRatesList();
-      renderPresetRates();
-      showToast('Tarif dikembalikan ke default');
+      const summary = groupByCategory(DEFAULT_RATES)
+        .map((g) => `${g.items.length} item ${g.name} (${formatRp(g.items[0].price)})`).join(', ');
+      openConfirm('Reset Tarif', `Semua tarif sekarang diganti jadi ${summary}. Total order yang sudah tersimpan tidak berubah. Lanjut?`, 'Ya, Ganti', () => {
+        state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
+        const missing = DEFAULT_CATEGORIES.filter((c) => !state.categories.some((k) => k.name === c.name));
+        if (missing.length) {
+          state.categories = [...state.categories, ...missing.map((c) => ({ ...c, id: c.id + '-' + Date.now() }))];
+          saveCategories();
+        }
+        saveRates();
+        syncSettingsToCloud();
+        resetRateForm();
+        refreshCategoryViews();
+        showToast('Tarif dikembalikan ke default');
+      });
     });
 
     document.getElementById('btnPickOrderPhoto').addEventListener('click', () => {
