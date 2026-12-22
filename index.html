@@ -320,6 +320,7 @@
       </div>
       <form id="orderForm" class="p-4 space-y-3.5">
         <input type="hidden" id="fieldId" />
+        <div id="bookingNotice" class="hidden rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-900"></div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1209,6 +1210,78 @@
     // --- Login ---
     // Layar login cuma tampilan. Yang benar-benar mengunci data adalah Firestore Rules.
     let appStarted = false;
+
+    // --- Link dari form booking (booking.html) ---
+    // Isi link ditulis customer, jadi cuma dipakai mengisi form. Admin tetap mengecek lalu menyimpan sendiri.
+    let incomingBooking = null;
+    let ordersReady = false;
+    let settingsReady = false;
+
+    function readBookingLink() {
+      const match = location.hash.match(/^#booking=([\w-]+)$/);
+      if (!match) return;
+      // Nama dan nomor customer jangan tertinggal di alamat / riwayat browser
+      history.replaceState(null, '', location.pathname + location.search);
+      try {
+        const bytes = Uint8Array.from(atob(match[1].replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+        const d = JSON.parse(new TextDecoder().decode(bytes));
+        const text = (v, max) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, max);
+        const booking = {
+          id: text(d.v, 30),
+          day: ['26 Des', '27 Des', '29 Des'].includes(d.h) ? d.h : '',
+          name: text(d.n, 60),
+          phone: text(d.w, 20),
+          detail: text(d.d, 200),
+          items: (Array.isArray(d.b) ? d.b : []).slice(0, 50)
+            .map((x) => ({ id: String(x?.[0] || ''), qty: Math.min(10, Math.max(0, Math.floor(Number(x?.[1])) || 0)) }))
+            .filter((x) => x.qty)
+        };
+        if (!booking.id || !booking.day || !booking.name) throw new Error('Data kurang');
+        incomingBooking = booking;
+      } catch (e) {
+        showToast('Link booking tidak bisa dibaca, input manual ya');
+      }
+      openIncomingBooking();
+    }
+
+    // Tunggu data terbaru dulu supaya kode tag dan sisa slotnya tidak salah
+    function openIncomingBooking(force = false) {
+      if (!incomingBooking || !appStarted || !(force || (ordersReady && settingsReady))) return;
+      const b = incomingBooking;
+      incomingBooking = null;
+      const saved = state.orders.find((o) => o.bookingId === b.id);
+      if (saved) {
+        openOrderModal(saved);
+        showBookingNotice(`Booking ini sudah tersimpan sebagai ${saved.tag}. Kamu sedang membuka datanya.`);
+        return;
+      }
+      openOrderModal();
+      state.draftBookingId = b.id;
+      const unknown = [];
+      b.items.forEach((it) => {
+        const std = DEFAULT_RATES.find((x) => x.id === it.id);
+        const rate = state.rates.find((x) => x.id === it.id) || (std && state.rates.find((x) => x.name === std.name));
+        if (rate) state.selectedItemsQty[rate.id] = it.qty;
+        else if (std) unknown.push(`${it.qty}x ${std.name}`);
+      });
+      const picked = state.rates.filter((x) => state.selectedItemsQty[x.id] > 0).map((x) => `${state.selectedItemsQty[x.id]}x ${x.name}`);
+      document.getElementById('fieldDay').value = b.day;
+      document.getElementById('fieldName').value = b.name;
+      document.getElementById('fieldPhone').value = b.phone;
+      document.getElementById('fieldItem').value = b.detail || [...picked, ...unknown].join(', ');
+      renderPresetRates();
+      recalculateOrderTotalFromItems();
+      const slot = getDaySlotStats(b.day);
+      showBookingNotice(`Dari form booking. Cek DP sudah masuk sebelum simpan. Sisa slot ${b.day}: ${slot.remaining} dari ${slot.cap}.`
+        + (unknown.length ? ` Tidak ada di Master Tarif: ${unknown.join(', ')}.` : '')
+        + (force ? ' Data terbaru belum termuat, cek lagi kode tag dan slotnya.' : ''));
+    }
+
+    function showBookingNotice(text) {
+      const el = document.getElementById('bookingNotice');
+      el.textContent = text;
+      el.classList.toggle('hidden', !text);
+    }
     let loggingOut = false;
 
     function startApp(email) {
@@ -1221,6 +1294,9 @@
       loadOrders();
       renderAll();
       initFirebaseSync();
+      openIncomingBooking();
+      // Offline / Firebase lambat: tetap buka formnya
+      setTimeout(() => openIncomingBooking(true), 8000);
     }
 
     function showLoginForm() {
@@ -1288,6 +1364,37 @@
       location.reload();
     }
 
+    function applySettings(doc) {
+      if (!doc.exists) return;
+      const d = doc.data() || {};
+      if (Array.isArray(d.rates) && d.rates.length) {
+        state.rates = d.rates;
+        saveRates();
+        renderPresetRates();
+      }
+      if (Array.isArray(d.categories) && d.categories.length) {
+        state.categories = d.categories;
+        saveCategories();
+        refreshCategoryViews();
+      }
+      if (d.slots && typeof d.slots === 'object') {
+        state.slots = { ...DEFAULT_SLOTS, ...d.slots };
+        saveSlots();
+        renderSlotCard();
+      }
+      if (Array.isArray(d.trolleys) && d.trolleys.length) {
+        state.trolleys = d.trolleys;
+        saveTrolleys();
+        renderTrolleySelectOptions();
+        renderKpis();
+      }
+      if (d.schedules && typeof d.schedules === 'object') {
+        state.schedules = { ...JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)), ...d.schedules };
+        saveSchedules();
+        renderAll();
+      }
+    }
+
     function initFirebaseSync() {
       try {
         if (!window.firebase) {
@@ -1317,6 +1424,10 @@
               saveOrders();
               renderAll();
             }
+            if (!snap.metadata.fromCache) {
+              ordersReady = true;
+              openIncomingBooking();
+            }
           },
           (err) => {
             console.error('Listener Firebase gagal', err);
@@ -1328,34 +1439,12 @@
         flushPendingSync();
 
         db.collection(SETTINGS_COL).doc(SETTINGS_DOC).onSnapshot(
+          { includeMetadataChanges: true },
           (doc) => {
-            if (!doc.exists) return;
-            const d = doc.data() || {};
-            if (Array.isArray(d.rates) && d.rates.length) {
-              state.rates = d.rates;
-              saveRates();
-              renderPresetRates();
-            }
-            if (Array.isArray(d.categories) && d.categories.length) {
-              state.categories = d.categories;
-              saveCategories();
-              refreshCategoryViews();
-            }
-            if (d.slots && typeof d.slots === 'object') {
-              state.slots = { ...DEFAULT_SLOTS, ...d.slots };
-              saveSlots();
-              renderSlotCard();
-            }
-            if (Array.isArray(d.trolleys) && d.trolleys.length) {
-              state.trolleys = d.trolleys;
-              saveTrolleys();
-              renderTrolleySelectOptions();
-              renderKpis();
-            }
-            if (d.schedules && typeof d.schedules === 'object') {
-              state.schedules = { ...JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)), ...d.schedules };
-              saveSchedules();
-              renderAll();
+            applySettings(doc);
+            if (!doc.metadata?.fromCache) {
+              settingsReady = true;
+              openIncomingBooking();
             }
           },
           () => {}
@@ -2433,6 +2522,8 @@
     }
 
     function openOrderModal(order = null) {
+      state.draftBookingId = order?.bookingId || '';
+      showBookingNotice('');
       const modal = document.getElementById('orderModal');
       document.getElementById('modalTitle').textContent = order ? 'Edit Detail Penitipan' : 'Tambah Penitipan';
       document.getElementById('fieldId').value = order ? order.id : '';
@@ -2734,7 +2825,8 @@
         storedAt: status === 'stored' || status === 'picked_up' ? nowStamp() : '',
         pickedAt: status === 'picked_up' ? nowStamp() : '',
         pickedAtIso: status === 'picked_up' ? new Date().toISOString() : '',
-        cancelledAt: status === 'cancelled' ? (existing?.cancelledAt || nowStamp()) : ''
+        cancelledAt: status === 'cancelled' ? (existing?.cancelledAt || nowStamp()) : '',
+        bookingId: state.draftBookingId || ''
       };
 
       const quota = checkQuota(payload, existing);
@@ -3469,6 +3561,8 @@
       renderCategoryOptions();
       renderPresetRates();
       renderAll();
+      readBookingLink();
+      window.addEventListener('hashchange', readBookingLink);
       initAuth();
       window.addEventListener('online', refreshSyncBadge);
       window.addEventListener('offline', refreshSyncBadge);
