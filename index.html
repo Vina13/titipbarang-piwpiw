@@ -289,6 +289,7 @@
         <button type="button" data-status="dp" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">1. Booking / DP</button>
         <button type="button" data-status="stored" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">2. Barang Dititip</button>
         <button type="button" data-status="picked_up" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">3. Selesai</button>
+        <button type="button" data-status="cancelled" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Batal</button>
         <button type="button" data-status="late_pickup" class="status-tab px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">⏰ Telat Ambil (&gt;1 Jam)</button>
       </div>
     </section>
@@ -348,9 +349,10 @@
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-semibold text-slate-600">Pilih Jumlah Item Barang *</label>
+            <label class="text-xs font-semibold text-slate-600">Pilih Jumlah Item Barang</label>
             <button id="btnManageRatesFromOrder" type="button" class="text-[12px] font-bold theme-text hover:underline">Atur Master Tarif</button>
           </div>
+          <p class="text-[12px] text-slate-500 mb-1.5">Masih booking? Boleh dikosongkan dulu, isi saat barang dititip.</p>
           <div class="space-y-1.5 mb-2.5" id="presetRates"></div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Deskripsi Barang yang Dititip *</label>
           <input id="fieldItem" type="text" required placeholder="Detail barang, cth: 1 Koper kabin hitam + 2 ransel kecil" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
@@ -370,6 +372,7 @@
               <option value="dp">1. Booking / DP</option>
               <option value="stored">2. Barang Dititip</option>
               <option value="picked_up">3. Selesai</option>
+              <option value="cancelled">Batal (DP hangus)</option>
             </select>
           </div>
         </div>
@@ -377,16 +380,17 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Total Tarif (Rp)</label>
-            <input id="fieldTotal" type="number" min="0" step="1000" required value="30000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
+            <input id="fieldTotal" type="number" min="0" step="1000" required value="0" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Sudah Dibayar / DP (Rp)</label>
             <div class="flex gap-1.5">
-              <input id="fieldPaid" type="number" min="0" step="1000" required value="15000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
+              <input id="fieldPaid" type="number" min="0" step="1000" required value="10000" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
               <button id="btnPayFull" type="button" class="px-2.5 py-2 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 hover:bg-emerald-100 shrink-0">Lunas</button>
             </div>
           </div>
         </div>
+        <p class="text-[12px] text-slate-500">DP tidak dikembalikan kalau customer batal titip.</p>
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Dokumentasi Barang (Opsional)</label>
@@ -789,6 +793,8 @@
     const LOGIN_STORAGE_KEY = 'arirang_titip_login_v1';
     const DEFAULT_SLOTS = { '26 Des': 20, '27 Des': 20, '29 Des': 20 };
     const LATE_FINE_FEE = 15000;
+    const DP_AMOUNT = 10000;
+    const MEETING_POINT = 'Patung Bung Karno GBK, dekat lapangan softball';
 
     const DEFAULT_TROLLEYS = [
       { id: 'tr-1', name: 'Troli A', prefix: 'A' },
@@ -1416,6 +1422,20 @@
       return Array.isArray(o.itemsBreakdown) ? o.itemsBreakdown.filter((it) => it && Number(it.qty) > 0) : [];
     }
 
+    // Booking yang kategori & jumlah barangnya baru diisi saat hari H
+    function needsItems(o) {
+      return o.status === 'dp' && state.rates.length > 0 && !getOrderItems(o).length;
+    }
+
+    function isUnpriced(o) {
+      return needsItems(o) && !(Number(o.total) > 0);
+    }
+
+    // Order yang masih memakai slot
+    function isActiveOrder(o) {
+      return o.status !== 'picked_up' && o.status !== 'cancelled';
+    }
+
     function getOrderItemCount(o) {
       return getOrderItems(o).reduce((sum, it) => sum + Number(it.qty), 0) || 1;
     }
@@ -1438,9 +1458,9 @@
 
     // Cek sebelum simpan. Order lama yang pemakaiannya tidak bertambah selalu boleh disimpan.
     function checkQuota(order, existing) {
-      if (order.status === 'picked_up') return {};
-      const others = state.orders.filter((o) => o.id !== order.id && o.day === order.day && o.status !== 'picked_up');
-      const before = existing && existing.day === order.day && existing.status !== 'picked_up' ? [existing] : [];
+      if (!isActiveOrder(order)) return {};
+      const others = state.orders.filter((o) => o.id !== order.id && o.day === order.day && isActiveOrder(o));
+      const before = existing && existing.day === order.day && isActiveOrder(existing) ? [existing] : [];
       for (const cat of state.categories) {
         const max = Number(cat.max) || 0;
         const mine = countCategoryItems([order], cat.id);
@@ -1505,7 +1525,7 @@
     function getDaySlotStats(day) {
       const cap = Math.max(0, Number(state.slots?.[day]) || 0);
       const used = state.orders
-        .filter((o) => o.day === day && o.status !== 'picked_up')
+        .filter((o) => o.day === day && isActiveOrder(o))
         .reduce((sum, o) => sum + getOrderSlots(o), 0);
       const remaining = Math.max(0, cap - used);
       return { cap, used, remaining };
@@ -1621,7 +1641,7 @@
     function isOrderLate(order) {
       if (!order) return false;
       // Field lama `lateExempt` sengaja diabaikan: dulu ikut terisi setiap kali order diedit
-      if (order.lateWaived) return false;
+      if (order.lateWaived || order.status === 'cancelled') return false;
       if (order.latePickup) return true;
       const { deadlineDt } = getConcertBounds(order.day);
       const now = new Date();
@@ -1773,9 +1793,7 @@
         sum += qty * (Number(r.price) || 0);
       });
       state.orphanItems.forEach((it) => { sum += (Number(it.qty) || 0) * (Number(it.price) || 0); });
-      if (sum > 0) {
-        document.getElementById('fieldTotal').value = sum;
-      }
+      document.getElementById('fieldTotal').value = sum;
     }
 
     function renderPresetRates() {
@@ -1879,8 +1897,9 @@
     }
 
     function getOrderFinancials(o) {
-      const baseTotal = Number(o.total) || 0;
       const basePaid = Number(o.paid) || 0;
+      // Batal: yang sudah dibayar hangus dan tetap jadi pemasukan, sisanya tidak ditagih
+      const baseTotal = o.status === 'cancelled' ? basePaid : (Number(o.total) || 0);
       const lateActive = isOrderLate(o);
       const lateTotal = lateActive ? (Number(o.lateFineAmount) || LATE_FINE_FEE) : 0;
       const latePaid = lateActive ? (Number(o.lateFinePaid) || 0) : 0;
@@ -1912,24 +1931,31 @@
       const fin = getOrderFinancials(o);
       // Denda telat punya baris sendiri, jadi status di sini khusus biaya titip
       const baseSisa = Math.max(0, fin.baseTotal - fin.basePaid);
-      const isLunas = baseSisa === 0;
+      const unpriced = isUnpriced(o);
+      const isLunas = !unpriced && baseSisa === 0;
       const isBooking = o.status === 'dp';
-      const statusLine = isLunas
+      const statusLine = unpriced
+        ? (fin.basePaid > 0 ? `🟡 Status: DP ${formatRp(fin.basePaid)}` : '🔴 Status: BELUM BAYAR DP')
+        : isLunas
         ? `✅ Status: LUNAS (${formatRp(fin.baseTotal)})`
         : fin.basePaid > 0
         ? `🟡 Status: DP ${formatRp(fin.basePaid)} · Sisa ${formatRp(baseSisa)}`
         : `🔴 Status: BELUM BAYAR (${formatRp(fin.baseTotal)})`;
-      const pelunasanLine = isLunas
+      const pelunasanLine = unpriced
+        ? `✨ Total biaya dihitung saat penitipan sesuai barang yang dibawa${fin.basePaid > 0 ? `, dikurangi DP ${formatRp(fin.basePaid)}` : ''} ya.`
+        : isLunas
         ? null
         : `✨ ${fin.basePaid > 0 ? 'Sisa pembayaran' : 'Pembayaran'} ${formatRp(baseSisa)} ${isBooking ? 'bisa dilunasi saat penitipan barang' : 'dilunasi sebelum barang diambil'} ya.`;
+      const dpLine = isBooking ? '✨ DP yang sudah dibayar tidak bisa dikembalikan kalau batal titip ya.' : null;
       const lateLine = fin.lateActive
         ? `⏰ Denda Telat Ambil (> 1 Jam Selesai Konser): ${formatRp(fin.lateTotal)} (${fin.lateSisa > 0 ? 'Kurang ' + formatRp(fin.lateSisa) : 'Lunas'})`
         : null;
-      const lines = [
+      let lines = [
         `Halo ${o.name}, ${isBooking && !isLunas ? 'booking titipan' : 'titipan barang'} kamu untuk Konser BTS sudah tercatat ya! 💜`,
         '',
         `📌 Kode Tag: ${o.tag}`,
         `📅 Tanggal: ${formatDayFull(o.day)}`,
+        `📍 Titik Temu: ${MEETING_POINT}`,
         `🎒 Barang: ${o.item}`,
         statusLine
       ];
@@ -1938,6 +1964,7 @@
         '',
         'Ketentuan singkat:',
         ...(pelunasanLine ? [pelunasanLine] : []),
+        ...(dpLine ? [dpLine] : []),
         '✨ Tunjukkan chat ini saat Penitipan atau Pengambilan di titik temu',
         '✨ Tidak menerima barang berharga (uang tunai, perhiasan, laptop/kamera mahal).',
         '✨ Batas pengambilan maksimal 1 jam setelah konser selesai ya (lewat 1 jam dikenakan denda Rp15.000).',
@@ -1945,6 +1972,19 @@
         'Sampai ketemu di GBK! 🙌',
         'All The Love, Fingtuls 🥎🫶🏼'
       );
+      if (o.status === 'cancelled') {
+        lines = [
+          `Halo ${o.name}, booking titipan kamu untuk Konser BTS sudah dibatalkan ya.`,
+          '',
+          `📌 Kode Tag: ${o.tag}`,
+          `📅 Tanggal: ${formatDayFull(o.day)}`,
+          '❌ Status: BATAL',
+          ...(fin.basePaid > 0 ? ['', `Sesuai ketentuan, DP ${formatRp(Math.min(fin.basePaid, DP_AMOUNT))} tidak bisa dikembalikan ya.`] : []),
+          '',
+          'Makasih ya, sampai ketemu lain waktu! 🙌',
+          'All The Love, Fingtuls 🥎🫶🏼'
+        ];
+      }
       // Langsung ke chat: wa.me merusak emoji, dan halaman perantara api.whatsapp.com menampilkannya sebagai karakter rusak
       const base = isMobileDevice() ? 'whatsapp://send' : 'https://web.whatsapp.com/send';
       return `${base}?phone=${waNum}&text=${encodeURIComponent(lines.join('\n'))}`;
@@ -2019,9 +2059,10 @@
       document.getElementById('kpiPaid').textContent = formatRp(totalPaid);
       document.getElementById('kpiRemaining').textContent = `Sisa tagihan: ${formatRp(totalTagihan)}`;
       document.getElementById('kpiTotal').textContent = String(scoped.length);
-      document.getElementById('kpiBreakdown').textContent = lateCount > 0
-        ? `${dpCount} Booking · ${pickedCount} Selesai · ${lateCount} Telat`
-        : `${dpCount} Booking · ${pickedCount} Selesai`;
+      const cancelledCount = scoped.filter((o) => o.status === 'cancelled').length;
+      document.getElementById('kpiBreakdown').textContent = `${dpCount} Booking · ${pickedCount} Selesai`
+        + (lateCount ? ` · ${lateCount} Telat` : '')
+        + (cancelledCount ? ` · ${cancelledCount} Batal` : '');
 
       const trolleysWrap = document.getElementById('kpiTrolleysWrap');
       if (trolleysWrap) {
@@ -2066,13 +2107,16 @@
       const statusBadge = {
         dp: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-amber-100 text-amber-900">1. Booking / DP</span>',
         stored: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold theme-bg-soft theme-text border theme-border">2. Barang Dititip</span>',
-        picked_up: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-900">3. Selesai</span>'
+        picked_up: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-emerald-100 text-emerald-900">3. Selesai</span>',
+        cancelled: '<span class="px-2 py-0.5 rounded-full text-[12px] font-bold bg-rose-100 text-rose-800">Batal</span>'
       };
 
       container.innerHTML = list.map((o) => {
         const fin = getOrderFinancials(o);
         const waHref = buildWaHref(o);
-        const isBaseLunas = (Number(o.paid) || 0) >= (Number(o.total) || 0);
+        const isCancelled = o.status === 'cancelled';
+        const unpriced = isUnpriced(o);
+        const isBaseLunas = !unpriced && (Number(o.paid) || 0) >= (Number(o.total) || 0);
 
         let actionButtonsHtml = '';
         if (o.status === 'dp') {
@@ -2082,7 +2126,13 @@
               <span>Lunas</span>
             </label>
           `;
-          if (isBaseLunas) {
+          if (needsItems(o)) {
+            actionButtonsHtml = `
+              <button type="button" data-action="fill-items" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold transition">
+                Isi Barang
+              </button>
+            `;
+          } else if (isBaseLunas) {
             actionButtonsHtml = `
               ${lunasToggle}
               <button type="button" data-action="to-stored" data-id="${escapeHtml(o.id)}" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition shadow-sm">
@@ -2103,6 +2153,13 @@
               Barang Diambil · ${escapeHtml(o.name)}
             </button>
           `;
+        } else if (isCancelled) {
+          actionButtonsHtml = `
+            <span class="flex-1 inline-flex items-center justify-center py-2 px-3 rounded-xl bg-rose-50 text-rose-800 text-xs font-extrabold">Batal Titip</span>
+            <button type="button" data-action="undo-cancel" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              Aktifkan Lagi
+            </button>
+          `;
         } else {
           actionButtonsHtml = `
             <span class="flex-1 inline-flex items-center justify-center py-2 px-3 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-extrabold">
@@ -2114,7 +2171,9 @@
           `;
         }
 
-        const timeNote = o.status === 'picked_up' && o.pickedAt
+        const timeNote = isCancelled && o.cancelledAt
+          ? `Batal: ${escapeHtml(o.cancelledAt)}`
+          : o.status === 'picked_up' && o.pickedAt
           ? `Diambil: ${escapeHtml(o.pickedAt)}`
           : o.status === 'stored' && o.storedAt
           ? `Masuk: ${escapeHtml(o.storedAt)}`
@@ -2177,12 +2236,16 @@
 
             <div class="flex items-center justify-between text-xs pt-0.5">
               <div>
-                <span class="text-slate-600">Total${fin.lateActive ? ' (+Denda Telat)' : ''}:</span> <span class="font-bold text-slate-900">${formatRp(fin.grandTotal)}</span>
+                <span class="text-slate-600">Total${fin.lateActive ? ' (+Denda Telat)' : ''}:</span> <span class="font-bold text-slate-900">${unpriced ? 'Menyusul' : formatRp(fin.grandTotal)}</span>
                 <span class="text-slate-400 mx-1">|</span>
                 <span class="text-slate-600">Bayar:</span> <span class="font-bold text-emerald-700">${formatRp(fin.grandPaid)}</span>
               </div>
               <div>
-                ${fin.grandSisa > 0
+                ${isCancelled
+                  ? `<span class="font-bold text-rose-700">${fin.basePaid > 0 ? 'DP hangus' : 'Belum bayar DP'}</span>`
+                  : unpriced
+                  ? '<span class="font-bold text-amber-800">Barang belum diisi</span>'
+                  : fin.grandSisa > 0
                   ? `<span class="font-bold text-rose-600">Kurang ${formatRp(fin.grandSisa)}</span>`
                   : `<span class="font-bold text-emerald-700">Lunas ✓</span>`}
               </div>
@@ -2191,8 +2254,9 @@
             <div class="flex items-center flex-wrap gap-2 pt-1">
               ${actionButtonsHtml}
               <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">📷 ${o.photo ? 'Ganti Foto' : 'Foto'}</button>
-              ${waHref ? `<a href="${escapeHtml(waHref)}" data-wa-link ${isMobileDevice() ? '' : 'target="_blank"'} rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">Kirim Tag WA · ${isBaseLunas ? 'Lunas' : (Number(o.paid) || 0) > 0 ? 'DP' : 'Belum Bayar'}</a>` : ''}
+              ${waHref ? `<a href="${escapeHtml(waHref)}" data-wa-link ${isMobileDevice() ? '' : 'target="_blank"'} rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">${isCancelled ? 'Kirim WA · Batal' : 'Kirim Tag WA · ' + (isBaseLunas ? 'Lunas' : (Number(o.paid) || 0) > 0 ? 'DP' : 'Belum Bayar')}</a>` : ''}
               <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">Edit</button>
+              ${o.status === 'dp' ? `<button type="button" data-action="cancel" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Batal Titip</button>` : ''}
               <button type="button" data-action="delete" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Hapus</button>
             </div>
           </article>
@@ -2251,14 +2315,11 @@
         order.itemsBreakdown.forEach((it) => {
           if (it && it.id) state.selectedItemsQty[it.id] = Number(it.qty) || 0;
         });
-      } else if (!order && state.rates.length) {
-        state.selectedItemsQty[state.rates[0].id] = 1;
       }
       // Barang yang tarifnya sudah dihapus dari master tetap dipertahankan di order ini
       state.orphanItems = order ? getOrderItems(order).filter((it) => !state.rates.some((x) => x.id === it.id)) : [];
-      const defaultTotal = state.rates.length ? state.rates[0].price : 15000;
-      document.getElementById('fieldTotal').value = order ? order.total : defaultTotal;
-      document.getElementById('fieldPaid').value = order ? order.paid : Math.round(defaultTotal / 2);
+      document.getElementById('fieldTotal').value = order ? order.total : 0;
+      document.getElementById('fieldPaid').value = order ? order.paid : DP_AMOUNT;
       renderPresetRates();
 
       state.draftPhoto = order && order.photo ? order.photo : '';
@@ -2468,7 +2529,7 @@
         }))
         .filter((x) => x.qty > 0)
         .concat(state.orphanItems);
-      if (!itemsBreakdown.length && state.rates.length) {
+      if (!itemsBreakdown.length && state.rates.length && (status === 'stored' || status === 'picked_up')) {
         showToast('Pilih jumlah barang dulu');
         return;
       }
@@ -2496,7 +2557,8 @@
         createdAt: nowStamp(),
         storedAt: status === 'stored' || status === 'picked_up' ? nowStamp() : '',
         pickedAt: status === 'picked_up' ? nowStamp() : '',
-        pickedAtIso: status === 'picked_up' ? new Date().toISOString() : ''
+        pickedAtIso: status === 'picked_up' ? new Date().toISOString() : '',
+        cancelledAt: status === 'cancelled' ? (existing?.cancelledAt || nowStamp()) : ''
       };
 
       const quota = checkQuota(payload, existing);
@@ -2525,7 +2587,7 @@
         state.orders.unshift(payload);
         logAnalyticsEvent('add_titipan', { day: payload.day, total: payload.total });
         const dayStats = getDaySlotStats(payload.day);
-        if (payload.status !== 'picked_up' && dayStats.used > dayStats.cap) {
+        if (isActiveOrder(payload) && dayStats.used > dayStats.cap) {
           showToast(`Titipan ditambahkan (Perhatian: slot ${payload.day} penuh!)`);
         } else {
           showToast(`Titipan ditambahkan · Sisa slot ${payload.day}: ${dayStats.remaining}`);
@@ -2608,7 +2670,7 @@
         order.paid = Number(order.total) || 0;
         showToast(`${order.tag} ditandai Lunas · Siap Terima Barang`);
       } else {
-        order.paid = Math.round((Number(order.total) || 0) / 2);
+        order.paid = Math.min(DP_AMOUNT, Number(order.total) || 0);
         showToast(`${order.tag} kembali ke status DP / Booking`);
       }
       saveOrders();
@@ -2633,6 +2695,9 @@
 
       if (action === 'booking-info') {
         showToast('Centang "Lunas" terlebih dahulu untuk lanjut ke Terima Barang');
+      } else if (action === 'fill-items') {
+        openOrderModal(order);
+        document.getElementById('presetRates').scrollIntoView({ block: 'center' });
       } else if (action === 'to-stored') {
         order.status = 'stored';
         order.paid = Math.max(Number(order.paid) || 0, Number(order.total) || 0);
@@ -2678,8 +2743,41 @@
         openPhotoModal(order, 'fine');
       } else if (action === 'edit') {
         openOrderModal(order);
+      } else if (action === 'cancel') {
+        const paid = Number(order.paid) || 0;
+        const info = paid > DP_AMOUNT
+          ? `Sudah dibayar ${formatRp(paid)}, dan semuanya tetap tercatat sebagai Uang Masuk. Kalau kelebihan di atas DP dikembalikan, ubah nominalnya lewat Edit.`
+          : paid > 0
+          ? `DP ${formatRp(paid)} hangus dan tetap tercatat sebagai Uang Masuk.`
+          : 'Order ini belum bayar DP.';
+        openConfirm('Batal Titip', `${order.name} (${order.tag}) batal titip? ${info} Slotnya dibuka lagi.`, 'Ya, Batal Titip', () => {
+          const target = state.orders.find((o) => o.id === id);
+          if (!target) return;
+          target.status = 'cancelled';
+          target.cancelledAt = nowStamp();
+          saveOrders();
+          syncOrderToCloud(target);
+          renderAll();
+          showToast(`${target.tag} dibatalkan, slot dibuka lagi`);
+        });
+      } else if (action === 'undo-cancel') {
+        const reactivate = () => {
+          const target = state.orders.find((o) => o.id === id);
+          if (!target) return;
+          target.status = 'dp';
+          target.cancelledAt = '';
+          saveOrders();
+          syncOrderToCloud(target);
+          renderAll();
+          showToast(`${target.tag} aktif lagi sebagai Booking / DP`);
+        };
+        const quota = checkQuota({ ...order, status: 'dp' }, null);
+        if (quota.blocked) showToast(quota.blocked);
+        else if (quota.warning) openConfirm('Slot Tidak Cukup', quota.warning, 'Tetap Aktifkan', reactivate);
+        else reactivate();
       } else if (action === 'delete') {
-        openConfirm('Hapus Titipan', `Hapus data ${order.name} (${order.tag})?`, 'Ya, Hapus', () => {
+        const lost = Number(order.paid) || 0;
+        openConfirm('Hapus Titipan', `Hapus data ${order.name} (${order.tag})?${lost ? ` ${formatRp(lost)} ikut hilang dari Uang Masuk.` : ''}${order.status === 'dp' ? ' Kalau customer batal, pakai "Batal Titip" saja.' : ''}`, 'Ya, Hapus', () => {
           state.orders = state.orders.filter((o) => o.id !== id);
           saveOrders();
           deleteOrderFromCloud(id);
