@@ -1901,36 +1901,53 @@
       };
     }
 
+    function isMobileDevice() {
+      return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+        || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    }
+
     function buildWaHref(o) {
       const waNum = normalizeWa(o.phone);
       if (!waNum) return '';
       const fin = getOrderFinancials(o);
-      const statusText = fin.grandSisa > 0
-        ? `Dibayar ${formatRp(fin.grandPaid)} / Sisa tagihan ${formatRp(fin.grandSisa)}`
-        : `Lunas (${formatRp(fin.grandTotal)})`;
+      // Denda telat punya baris sendiri, jadi status di sini khusus biaya titip
+      const baseSisa = Math.max(0, fin.baseTotal - fin.basePaid);
+      const isLunas = baseSisa === 0;
+      const isBooking = o.status === 'dp';
+      const statusLine = isLunas
+        ? `✅ Status: LUNAS (${formatRp(fin.baseTotal)})`
+        : fin.basePaid > 0
+        ? `🟡 Status: DP ${formatRp(fin.basePaid)} · Sisa ${formatRp(baseSisa)}`
+        : `🔴 Status: BELUM BAYAR (${formatRp(fin.baseTotal)})`;
+      const pelunasanLine = isLunas
+        ? null
+        : `✨ ${fin.basePaid > 0 ? 'Sisa pembayaran' : 'Pembayaran'} ${formatRp(baseSisa)} ${isBooking ? 'bisa dilunasi saat penitipan barang' : 'dilunasi sebelum barang diambil'} ya.`;
       const lateLine = fin.lateActive
         ? `⏰ Denda Telat Ambil (> 1 Jam Selesai Konser): ${formatRp(fin.lateTotal)} (${fin.lateSisa > 0 ? 'Kurang ' + formatRp(fin.lateSisa) : 'Lunas'})`
         : null;
       const lines = [
-        `Halo ${o.name}, titipan barang kamu untuk Konser BTS sudah tercatat ya! 💜`,
+        `Halo ${o.name}, ${isBooking && !isLunas ? 'booking titipan' : 'titipan barang'} kamu untuk Konser BTS sudah tercatat ya! 💜`,
         '',
-        `📌 Kode Tag: ${o.tag} (${o.trolley})`,
+        `📌 Kode Tag: ${o.tag}`,
         `📅 Tanggal: ${formatDayFull(o.day)}`,
         `🎒 Barang: ${o.item}`,
-        `💳 Status: ${statusText}`
+        statusLine
       ];
       if (lateLine) lines.push(lateLine);
       lines.push(
         '',
         'Ketentuan singkat:',
-        '✨ Tunjukkan chat ini saat drop-off di titik temu untuk penitipan barang',
+        ...(pelunasanLine ? [pelunasanLine] : []),
+        '✨ Tunjukkan chat ini saat Penitipan atau Pengambilan di titik temu',
         '✨ Tidak menerima barang berharga (uang tunai, perhiasan, laptop/kamera mahal).',
         '✨ Batas pengambilan maksimal 1 jam setelah konser selesai ya (lewat 1 jam dikenakan denda Rp15.000).',
         '',
         'Sampai ketemu di GBK! 🙌',
         'All The Love, Fingtuls 🥎🫶🏼'
       );
-      return `https://wa.me/${waNum}?text=${encodeURIComponent(lines.join('\n'))}`;
+      // Langsung ke chat: wa.me merusak emoji, dan halaman perantara api.whatsapp.com menampilkannya sebagai karakter rusak
+      const base = isMobileDevice() ? 'whatsapp://send' : 'https://web.whatsapp.com/send';
+      return `${base}?phone=${waNum}&text=${encodeURIComponent(lines.join('\n'))}`;
     }
 
     function showToast(msg) {
@@ -2174,7 +2191,7 @@
             <div class="flex items-center flex-wrap gap-2 pt-1">
               ${actionButtonsHtml}
               <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">📷 ${o.photo ? 'Ganti Foto' : 'Foto'}</button>
-              ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">Kirim Tag WA</a>` : ''}
+              ${waHref ? `<a href="${escapeHtml(waHref)}" data-wa-link ${isMobileDevice() ? '' : 'target="_blank"'} rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">Kirim Tag WA · ${isBaseLunas ? 'Lunas' : (Number(o.paid) || 0) > 0 ? 'DP' : 'Belum Bayar'}</a>` : ''}
               <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">Edit</button>
               <button type="button" data-action="delete" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Hapus</button>
             </div>
@@ -2600,6 +2617,13 @@
     });
 
     document.getElementById('ordersList').addEventListener('click', (e) => {
+      const waLink = e.target.closest('a[data-wa-link]');
+      if (waLink) {
+        // Cadangan: pesan ikut disalin, tinggal tempel kalau WhatsApp tidak mengisinya dengan benar
+        const text = new URLSearchParams(waLink.href.slice(waLink.href.indexOf('?') + 1)).get('text');
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => showToast('Pesan juga disalin, bisa ditempel manual')).catch(() => {});
+        return;
+      }
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       const id = btn.dataset.id;
