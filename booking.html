@@ -33,6 +33,7 @@
     .hari label { position: relative; }
     .hari input { position: absolute; opacity: 0; inset: 0; }
     .hari span { display: block; padding: 12px 4px; text-align: center; font-weight: 800; border: 2px solid var(--garis); border-radius: 12px; cursor: pointer; }
+    .hari .polos { display: inline; padding: 0; border: 0; font-weight: 800; }
     .hari small { display: block; font-weight: 600; color: var(--abu); font-size: 14px; }
     .hari input:checked + span { background: var(--laut); border-color: var(--laut); color: #fff; }
     .hari input:checked + span small { color: #d3ebf8; }
@@ -59,6 +60,11 @@
     .kedua { display: inline-block; padding: 11px 14px; font: inherit; font-weight: 700; border: 1px solid var(--garis); border-radius: 10px; background: var(--muda); color: #084669; text-decoration: none; cursor: pointer; }
     #terkirim .aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     #qris { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 12px; border-radius: 12px; }
+    h3 { margin: 18px 0 4px; font-size: 17px; font-weight: 800; }
+    #buktiFoto { display: block; max-width: 160px; max-height: 220px; margin: 12px 0 0; border-radius: 10px; border: 1px solid var(--garis); }
+    #buktiStatus { margin: 10px 0 0; font-weight: 700; }
+    #buktiStatus.ok { color: #047857; }
+    #buktiStatus.gagal { color: #9f1239; }
     ol { margin: 0 0 14px; padding-left: 22px; }
     [hidden] { display: none !important; }
   </style>
@@ -109,12 +115,13 @@
       <section>
         <h2>Sebelum booking</h2>
         <ul>
-          <li>DP <b>Rp10.000</b> untuk amankan slot. DP memotong total biaya.</li>
+          <li>Bayar DP <b>Rp10.000</b> untuk amankan slot, atau <b>langsung lunas</b> sesuai perkiraan total. DP memotong total biaya, dan sisanya dilunasi saat titip barang.</li>
+          <li>Kalau barang yang dibawa lebih banyak dari yang diisi di sini, tambahannya dibayar saat titip.</li>
           <li><b>DP tidak bisa dikembalikan</b> kalau batal titip.</li>
           <li>Titip dan ambil barang di <b>Patung Bung Karno GBK, dekat lapangan softball</b>.</li>
           <li>Ambil barang maksimal <b>1 jam setelah konser selesai</b>. Lewat dari itu kena denda Rp15.000.</li>
           <li>Tidak menerima barang berharga (uang tunai, perhiasan, laptop, kamera mahal).</li>
-          <li>Booking sah setelah DP masuk dan dikonfirmasi admin lewat WhatsApp.</li>
+          <li>Booking sah setelah pembayaran masuk dan dikonfirmasi admin lewat WhatsApp.</li>
         </ul>
         <label class="setuju"><input type="checkbox" id="setuju" /> <span>Aku sudah baca dan setuju, termasuk DP yang tidak bisa dikembalikan.</span></label>
       </section>
@@ -123,7 +130,7 @@
 
     <section id="terkirim" hidden tabindex="-1">
       <h2>Satu langkah lagi: kirim pesannya</h2>
-      <p style="margin:0">WhatsApp harusnya sudah terbuka dengan pesan booking kamu. Tekan kirim di sana, lalu kirim juga <b>bukti bayar DP</b> di chat yang sama.</p>
+      <p style="margin:0">WhatsApp harusnya sudah terbuka dengan pesan booking kamu. Tekan kirim di sana. <span id="infoBukti"></span></p>
       <p style="margin:10px 0 0">Booking belum tercatat kalau pesannya belum terkirim.</p>
       <div class="aksi">
         <a class="kedua" id="bukaLagi" target="_blank" rel="noopener">Buka WhatsApp lagi</a>
@@ -134,15 +141,28 @@
     </section>
 
     <section id="bayar">
-      <h2>Bayar DP Rp10.000</h2>
+      <h2 id="judulBayar">Mau bayar berapa sekarang?</h2>
+      <div class="hari" role="radiogroup" aria-labelledby="judulBayar" style="margin-bottom:8px">
+        <label><input type="radio" name="bayar" value="dp" checked /><span>Rp10.000<small>DP dulu</small></span></label>
+        <label><input type="radio" name="bayar" value="lunas" disabled /><span><span id="lunasNominal" class="polos">Lunas</span><small id="lunasKet">Pilih barang dulu</small></span></label>
+      </div>
+      <p class="ket" id="infoBayar" aria-live="polite"></p>
       <img id="qris" src="qris.png" width="1130" height="1600" alt="QRIS atas nama TOKONYA MIDY, NMID ID1025435767377" />
       <ol>
         <li>Simpan QRIS ini, atau screenshot.</li>
         <li>Buka aplikasi bank atau e-wallet, pilih scan QRIS, lalu ambil gambarnya dari galeri.</li>
-        <li>Pastikan nama penerimanya <b>TOKONYA MIDY</b>, lalu isi nominal <b>Rp10.000</b>.</li>
-        <li>Simpan bukti bayarnya untuk dikirim ke admin lewat WhatsApp.</li>
+        <li>Pastikan nama penerimanya <b>TOKONYA MIDY</b>, lalu isi nominal <b id="nominal">Rp10.000</b>.</li>
+        <li>Screenshot bukti bayarnya, lalu upload di bawah.</li>
       </ol>
       <a class="kedua" href="qris.png" download="QRIS-TitiFingtuls.png">Simpan QRIS</a>
+
+      <h3>Upload bukti bayar</h3>
+      <p class="ket" style="margin:0 0 10px">Hanya admin yang bisa melihat bukti ini.</p>
+      <input type="file" id="buktiInput" accept="image/*" hidden />
+      <button class="kedua" id="buktiPilih" type="button">Pilih foto bukti bayar</button>
+      <button class="kedua" id="buktiUlang" type="button" hidden>Coba upload lagi</button>
+      <img id="buktiFoto" alt="Bukti bayar yang kamu pilih" hidden />
+      <p id="buktiStatus" role="status"></p>
     </section>
   </main>
 
@@ -177,6 +197,12 @@
       { nama: 'Koper', harga: 45000, isi: [['std-koper-1', 'Koper kabin 18–24 inci']] }
     ];
     const MAX_QTY = 10;
+    const DP = 10000;
+
+    // Bukti bayar disimpan di Firestore. Rules-nya: umum hanya boleh menambah, cuma admin yang bisa membaca.
+    const BUKTI_URL = 'https://firestore.googleapis.com/v1/projects/my-dream-wedding-51c4e/databases/(default)/documents/titipbarang_piwpiw_bukti';
+    const API_KEY = 'AIzaSyA7DuqvZLpeZXMXd2-34mWqBD8B-_30jXE';
+    const MAX_BUKTI_CHARS = 130000;
 
     const $ = (id) => document.getElementById(id);
     const rp = (n) => 'Rp' + Number(n).toLocaleString('id-ID');
@@ -212,7 +238,27 @@
       qty[id] = Math.min(MAX_QTY, Math.max(0, (qty[id] || 0) + Number(btn.dataset.ubah)));
       document.querySelector(`[data-qty="${id}"]`).textContent = qty[id];
       $('total').textContent = rp(hitungTotal());
+      tampilkanBayar();
     });
+
+    const pilihLunas = () => document.querySelector('[name=bayar][value=lunas]');
+    const bayarLunas = () => pilihLunas().checked;
+    const nominalBayar = () => (bayarLunas() ? hitungTotal() : DP);
+
+    function tampilkanBayar() {
+      const total = hitungTotal();
+      pilihLunas().disabled = !total;
+      if (!total) document.querySelector('[name=bayar][value=dp]').checked = true;
+      $('lunasNominal').textContent = total ? rp(total) : 'Lunas';
+      $('lunasKet').textContent = total ? 'Langsung lunas' : 'Pilih barang dulu';
+      $('nominal').textContent = rp(nominalBayar());
+      $('infoBayar').textContent = bayarLunas()
+        ? `Kamu bayar lunas ${rp(total)}. Nggak perlu bayar lagi saat titip, kecuali barangnya bertambah.`
+        : total ? `Kamu bayar DP ${rp(DP)}. Sisa ${rp(total - DP)} dibayar saat titip barang.`
+        : `Kamu bayar DP ${rp(DP)}. Sisanya dihitung dan dibayar saat titip barang.`;
+    }
+    document.querySelectorAll('[name=bayar]').forEach((el) => el.addEventListener('change', tampilkanBayar));
+    tampilkanBayar();
 
     function rapikanWa(v) {
       const d = v.replace(/\D/g, '');
@@ -224,6 +270,99 @@
       const bytes = new TextEncoder().encode(JSON.stringify(data));
       return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
+
+    // --- Bukti bayar ---
+    // status: '' (belum ada), 'proses', 'ok', 'gagal'
+    // nominal: jumlah yang harus dibayar waktu bukti ini dipilih
+    let bukti = { status: '', id: '', foto: '', nominal: 0 };
+
+    function tampilkanBukti() {
+      const teks = {
+        '': '',
+        proses: 'Mengupload bukti...',
+        ok: 'Bukti bayar sudah terupload ✓',
+        gagal: 'Upload gagal. Coba lagi, atau lanjut kirim dan lampirkan buktinya di chat WhatsApp.'
+      };
+      $('buktiStatus').textContent = teks[bukti.status];
+      $('buktiStatus').className = bukti.status;
+      $('buktiPilih').textContent = bukti.foto ? 'Ganti foto' : 'Pilih foto bukti bayar';
+      $('buktiPilih').disabled = bukti.status === 'proses';
+      $('buktiUlang').hidden = bukti.status !== 'gagal';
+      $('buktiFoto').hidden = !bukti.foto;
+      if (bukti.foto) $('buktiFoto').src = bukti.foto;
+    }
+
+    async function kompresFoto(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = url;
+        });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        for (let dim = 1200; dim >= 300; dim = Math.round(dim * 0.8)) {
+          const skala = Math.min(1, dim / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * skala));
+          canvas.height = Math.max(1, Math.round(img.height * skala));
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          for (const kualitas of [0.8, 0.65, 0.5]) {
+            const hasil = canvas.toDataURL('image/jpeg', kualitas);
+            if (hasil.length <= MAX_BUKTI_CHARS) return hasil;
+          }
+        }
+        throw new Error('Foto terlalu besar');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    async function uploadBukti() {
+      const id = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => 'abcdefghijklmnopqrstuvwxyz234567'[x % 32]).join('');
+      const batas = new AbortController();
+      const timer = setTimeout(() => batas.abort(), 30000);
+      bukti = { ...bukti, status: 'proses', id: '' };
+      tampilkanBukti();
+      try {
+        const res = await fetch(`${BUKTI_URL}?documentId=${id}&key=${API_KEY}&mask.fieldPaths=x`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields: { photo: { stringValue: bukti.foto } } }),
+          signal: batas.signal
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        bukti = { ...bukti, status: 'ok', id };
+      } catch (err) {
+        console.error('Upload bukti gagal', err);
+        bukti = { ...bukti, status: 'gagal' };
+      } finally {
+        clearTimeout(timer);
+      }
+      tampilkanBukti();
+    }
+
+    $('buktiPilih').addEventListener('click', () => {
+      $('buktiInput').value = '';
+      $('buktiInput').click();
+    });
+    $('buktiUlang').addEventListener('click', uploadBukti);
+    $('buktiInput').addEventListener('change', async () => {
+      const file = $('buktiInput').files[0];
+      if (!file) return;
+      $('pesanError').hidden = true;
+      try {
+        const foto = await kompresFoto(file);
+        bukti = { status: 'proses', id: '', foto, nominal: nominalBayar() };
+      } catch (err) {
+        gagal('Foto itu tidak bisa dibuka. Pilih foto lain, atau pakai screenshot.', $('buktiPilih'));
+        return;
+      }
+      await uploadBukti();
+    });
 
     function gagal(teks, el) {
       $('pesanError').textContent = teks;
@@ -248,9 +387,17 @@
       if (!/^08\d{8,11}$/.test(wa)) return gagal('Nomor WhatsApp belum benar. Contoh: 081234567890.', $('wa'));
       if (!barang.length && !detail) return gagal('Pilih barangnya, atau tulis ciri-cirinya.', $('detail'));
       if (!$('setuju').checked) return gagal('Centang persetujuannya dulu.', $('setuju'));
+      if (!bukti.status) return gagal(`Bayar ${rp(nominalBayar())}, lalu upload buktinya dulu.`, $('buktiPilih'));
+      if (bukti.status === 'proses') return gagal('Bukti masih diupload, tunggu sebentar.', $('buktiStatus'));
+      if (bukti.nominal !== nominalBayar()) {
+        const lama = bukti.nominal;
+        bukti.nominal = nominalBayar();
+        return gagal(`Yang harus dibayar berubah dari ${rp(lama)} jadi ${rp(nominalBayar())}. Kalau yang kamu bayar beda, ganti pilihan bayarnya atau upload bukti baru. Kalau sudah sesuai, klik kirim sekali lagi.`, $('buktiPilih'));
+      }
+      const buktiOk = bukti.status === 'ok';
 
       const link = new URL('./', location.href).href + '#booking=' + encodeData({
-        v: bookingId, h: hari.id, n: nama, w: wa, d: detail, b: barang.map((x) => [x.id, x.qty])
+        v: bookingId, h: hari.id, n: nama, w: wa, d: detail, b: barang.map((x) => [x.id, x.qty]), p: buktiOk ? bukti.id : '', a: nominalBayar()
       });
       // Tanpa emoji: wa.me merusak emoji di isi pesan
       pesanTerakhir = [
@@ -263,15 +410,22 @@
         ...(barang.length ? barang.map((x) => `- ${x.qty}x ${x.nama.replace('–', '-')}`) : ['- Belum pasti']),
         ...(detail ? [`Ciri-ciri: ${detail}`] : []),
         ...(barang.length ? [`Perkiraan total: ${rp(hitungTotal())}`] : []),
+        bayarLunas()
+          ? `Bayar sekarang: LUNAS ${rp(nominalBayar())}`
+          : `Bayar sekarang: DP ${rp(DP)}${barang.length ? ` (sisa ${rp(hitungTotal() - DP)} saat titip barang)` : ''}`,
         '',
         'Aku setuju ketentuannya, termasuk DP Rp10.000 tidak bisa dikembalikan kalau batal.',
-        'Bukti bayar DP aku kirim di chat ini ya.',
+        buktiOk ? 'Bukti bayar sudah aku upload di form.' : 'Bukti bayar aku kirim di chat ini ya.',
         '',
         'Khusus admin, jangan diubah ya:',
         link
       ].join('\n');
       const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(pesanTerakhir)}`;
       $('bukaLagi').href = url;
+      $('infoBukti').textContent = buktiOk
+        ? 'Bukti bayar kamu sudah terupload, jadi tinggal tunggu konfirmasi admin.'
+        : 'Lalu kirim juga bukti bayar di chat yang sama.';
+      $('bayar').hidden = buktiOk;
       $('form').hidden = true;
       $('bawah').hidden = true;
       $('salinInfo').textContent = '';
@@ -285,6 +439,7 @@
     $('ubah').addEventListener('click', () => {
       $('terkirim').hidden = true;
       $('form').hidden = false;
+      $('bayar').hidden = false;
       $('bawah').hidden = false;
     });
 

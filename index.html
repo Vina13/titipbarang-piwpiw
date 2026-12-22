@@ -788,6 +788,7 @@
 
     const ORDERS_COL = 'titipbarang_piwpiw_orders';
     const SETTINGS_COL = 'titipbarang_piwpiw';
+    const PROOF_COL = 'titipbarang_piwpiw_bukti';
     const SETTINGS_DOC = 'settings';
     let app = null;
     let db = null;
@@ -1232,6 +1233,8 @@
           name: text(d.n, 60),
           phone: text(d.w, 20),
           detail: text(d.d, 200),
+          proofId: /^[a-z0-9]{20,40}$/.test(d.p) ? d.p : '',
+          paid: Number.isInteger(d.a) && d.a >= 0 && d.a <= 10000000 ? d.a : DP_AMOUNT,
           items: (Array.isArray(d.b) ? d.b : []).slice(0, 50)
             .map((x) => ({ id: String(x?.[0] || ''), qty: Math.min(10, Math.max(0, Math.floor(Number(x?.[1])) || 0)) }))
             .filter((x) => x.qty)
@@ -1252,11 +1255,13 @@
       const saved = state.orders.find((o) => o.bookingId === b.id);
       if (saved) {
         openOrderModal(saved);
-        showBookingNotice(`Booking ini sudah tersimpan sebagai ${saved.tag}. Kamu sedang membuka datanya.`);
+        state.draftProofId = saved.dpProofId || b.proofId;
+        showBookingNotice(`Booking ini sudah tersimpan sebagai ${saved.tag}. Kamu sedang membuka datanya.`, state.draftProofId);
         return;
       }
       openOrderModal();
       state.draftBookingId = b.id;
+      state.draftProofId = b.proofId;
       const unknown = [];
       b.items.forEach((it) => {
         const std = DEFAULT_RATES.find((x) => x.id === it.id);
@@ -1271,16 +1276,57 @@
       document.getElementById('fieldItem').value = b.detail || [...picked, ...unknown].join(', ');
       renderPresetRates();
       recalculateOrderTotalFromItems();
+      document.getElementById('fieldPaid').value = b.paid;
+      const total = Number(document.getElementById('fieldTotal').value) || 0;
+      const claim = total && b.paid >= total ? `LUNAS ${formatRp(b.paid)}` : b.paid > DP_AMOUNT ? `${formatRp(b.paid)}${total ? `, kurang ${formatRp(total - b.paid)} dari total` : ''}` : `DP ${formatRp(b.paid)}`;
       const slot = getDaySlotStats(b.day);
-      showBookingNotice(`Dari form booking. Cek DP sudah masuk sebelum simpan. Sisa slot ${b.day}: ${slot.remaining} dari ${slot.cap}.`
+      showBookingNotice(`Dari form booking. Customer mengisi bayar ${claim}. ${b.proofId ? 'Cocokkan bukti dengan uang yang masuk' : 'Belum ada bukti yang diupload, cek chat dan uang yang masuk'} sebelum simpan. Sisa slot ${b.day}: ${slot.remaining} dari ${slot.cap}.`
         + (unknown.length ? ` Tidak ada di Master Tarif: ${unknown.join(', ')}.` : '')
-        + (force ? ' Data terbaru belum termuat, cek lagi kode tag dan slotnya.' : ''));
+        + (force ? ' Data terbaru belum termuat, cek lagi kode tag dan slotnya.' : ''), b.proofId);
     }
 
-    function showBookingNotice(text) {
+    function showBookingNotice(text, proofId = '') {
       const el = document.getElementById('bookingNotice');
       el.textContent = text;
       el.classList.toggle('hidden', !text);
+      if (!proofId) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Lihat Bukti Bayar';
+      btn.className = 'mt-2 block px-3 py-2 rounded-xl border border-amber-300 bg-white text-amber-900 text-xs font-bold hover:bg-amber-100 transition';
+      btn.addEventListener('click', () => openProof(proofId, document.getElementById('fieldName').value));
+      el.appendChild(btn);
+    }
+
+    // Bukti DP disimpan terpisah dari order, jadi baru diambil saat dibuka
+    async function openProof(proofId, name) {
+      if (!db) {
+        showToast('Firebase belum tersambung');
+        return;
+      }
+      showToast('Membuka bukti bayar...');
+      try {
+        const doc = await db.collection(PROOF_COL).doc(proofId).get();
+        const src = doc.exists ? String(doc.data().photo || '') : '';
+        if (!src.startsWith('data:image/jpeg;base64,')) {
+          showToast('Bukti bayar tidak ditemukan');
+          return;
+        }
+        state.activePhotoOrderId = null;
+        state.activePhotoType = 'proof';
+        document.getElementById('photoModalTitle').textContent = 'Bukti Bayar';
+        document.getElementById('photoModalSubtitle').textContent = name;
+        const img = document.getElementById('photoModalImg');
+        img.src = src;
+        img.classList.remove('hidden');
+        ['photoModalEmpty', 'photoModalTools', 'btnSharePhoto', 'btnDeletePhotoFromModal'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+        const m = document.getElementById('photoModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      } catch (e) {
+        console.error('Bukti DP gagal dibuka', e);
+        showToast('Bukti bayar gagal dibuka, cek koneksi');
+      }
     }
     let loggingOut = false;
 
@@ -2479,6 +2525,7 @@
             <div class="flex items-center flex-wrap gap-2 pt-1">
               ${actionButtonsHtml}
               <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">📷 Foto${photos.length ? ` ${photos.length}/${MAX_PHOTOS}` : ''}</button>
+              ${o.dpProofId ? `<button type="button" data-action="view-proof" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">Bukti Bayar</button>` : ''}
               ${waHref ? `<a href="${escapeHtml(waHref)}" data-wa-link ${isMobileDevice() ? '' : 'target="_blank"'} rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">${isCancelled ? 'Kirim WA · Batal' : 'Kirim Tag WA · ' + (isBaseLunas ? 'Lunas' : (Number(o.paid) || 0) > 0 ? 'DP' : 'Belum Bayar')}</a>` : ''}
               <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">Edit</button>
               ${o.status === 'dp' ? `<button type="button" data-action="cancel" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Batal Titip</button>` : ''}
@@ -2523,6 +2570,7 @@
 
     function openOrderModal(order = null) {
       state.draftBookingId = order?.bookingId || '';
+      state.draftProofId = order?.dpProofId || '';
       showBookingNotice('');
       const modal = document.getElementById('orderModal');
       document.getElementById('modalTitle').textContent = order ? 'Edit Detail Penitipan' : 'Tambah Penitipan';
@@ -2826,7 +2874,8 @@
         pickedAt: status === 'picked_up' ? nowStamp() : '',
         pickedAtIso: status === 'picked_up' ? new Date().toISOString() : '',
         cancelledAt: status === 'cancelled' ? (existing?.cancelledAt || nowStamp()) : '',
-        bookingId: state.draftBookingId || ''
+        bookingId: state.draftBookingId || '',
+        dpProofId: state.draftProofId || ''
       };
 
       const quota = checkQuota(payload, existing);
@@ -3011,6 +3060,8 @@
         showToast(`${order.tag} dikembalikan ke Barang dititip`);
       } else if (action === 'quick-photo') {
         openPhotoModal(order, 'item');
+      } else if (action === 'view-proof') {
+        openProof(order.dpProofId, `${order.tag} · ${order.name}`);
       } else if (action === 'view-photo') {
         openPhotoModal(order, 'item');
       } else if (action === 'view-fine-photo') {
@@ -3055,6 +3106,7 @@
           state.orders = state.orders.filter((o) => o.id !== id);
           saveOrders();
           deleteOrderFromCloud(id);
+          if (order.dpProofId && db) db.collection(PROOF_COL).doc(order.dpProofId).delete().catch((e) => console.error('Bukti DP gagal dihapus', e));
           renderAll();
           showToast('Data dihapus');
         });
