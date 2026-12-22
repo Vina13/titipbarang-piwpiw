@@ -393,17 +393,17 @@
         <p class="text-[12px] text-slate-500">DP tidak dikembalikan kalau customer batal titip.</p>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Foto Dokumentasi Barang (Opsional)</label>
-          <input id="fieldPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          <div class="flex items-center gap-2">
-            <button id="btnPickOrderPhoto" type="button" class="px-3 py-2 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition">
-              📷 Ambil / Pilih Foto
-            </button>
-            <div id="orderPhotoPreviewWrap" class="hidden items-center gap-2">
-              <img id="orderPhotoPreviewImg" alt="Preview foto barang" class="w-12 h-12 rounded-lg object-cover border theme-border" />
-              <button id="btnRemoveOrderPhoto" type="button" class="px-2 py-1 rounded-lg border border-rose-200 text-rose-600 text-[12px] font-semibold hover:bg-rose-50">Hapus</button>
-            </div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-semibold text-slate-600">Foto Barang (Opsional)</span>
+            <span id="orderPhotoCount" class="text-[12px] font-bold theme-text"></span>
           </div>
+          <input id="fieldPhotoCamera" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="fieldPhotoGallery" type="file" accept="image/*" multiple class="hidden" />
+          <div class="flex items-center gap-2">
+            <button id="btnOrderCamera" type="button" class="px-3 py-2 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition disabled:opacity-50">📷 Kamera</button>
+            <button id="btnOrderGallery" type="button" class="px-3 py-2 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition disabled:opacity-50">🖼️ Galeri</button>
+          </div>
+          <div id="orderPhotoList" class="flex flex-wrap gap-2 mt-2"></div>
         </div>
 
         <!-- Denda Telat Ambil (> 1 Jam Selesai Konser) Section -->
@@ -682,7 +682,8 @@
   </div>
 
   <!-- Hidden Quick Camera Input -->
-  <input id="quickPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="modalPhotoCamera" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="modalPhotoGallery" type="file" accept="image/*" multiple class="hidden" />
 
   <!-- Modal: Preview & Share Foto -->
   <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#041a2a]/85 p-4">
@@ -695,7 +696,15 @@
         <button id="btnClosePhotoModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
       </div>
       <div class="bg-slate-950 flex items-center justify-center max-h-[60vh] overflow-hidden">
-        <img id="photoModalImg" alt="Foto dokumentasi" class="max-w-full max-h-[60vh] object-contain" />
+        <img id="photoModalImg" alt="Foto dokumentasi" class="max-w-full max-h-[50vh] object-contain" />
+        <div id="photoModalEmpty" class="hidden py-14 text-sm font-semibold text-slate-300">Belum ada foto</div>
+      </div>
+      <div id="photoModalTools" class="px-3 pt-3 space-y-2.5">
+        <div id="photoModalThumbs" class="flex flex-wrap gap-2"></div>
+        <div class="flex items-center gap-2">
+          <button id="btnModalCamera" type="button" class="flex-1 px-3 py-2 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition disabled:opacity-50">📷 Kamera</button>
+          <button id="btnModalGallery" type="button" class="flex-1 px-3 py-2 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition disabled:opacity-50">🖼️ Galeri</button>
+        </div>
       </div>
       <div class="p-3 flex items-center gap-2 bg-white">
         <button id="btnSharePhoto" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Simpan / Share Foto</button>
@@ -794,6 +803,9 @@
     const DEFAULT_SLOTS = { '26 Des': 20, '27 Des': 20, '29 Des': 20 };
     const LATE_FINE_FEE = 15000;
     const DP_AMOUNT = 10000;
+    const MAX_PHOTOS = 5;
+    // Satu order di Firestore maksimal 1 MB, jadi 5 foto barang + 1 bukti denda harus muat di situ
+    const MAX_PHOTO_CHARS = 130000;
     const MEETING_POINT = 'Patung Bung Karno GBK, dekat lapangan softball';
 
     const DEFAULT_TROLLEYS = [
@@ -932,13 +944,17 @@
       statusFilter: 'all',
       search: '',
       pendingConfirmAction: null,
-      draftPhoto: '',
+      draftPhotos: [],
+      draftPhotosLocked: false,
+      photoBusy: 0,
+      formSession: 0,
+      lfPhotoLocked: false,
       draftFinePhoto: '',
       lfDraftPhoto: '',
       editOpenedLate: false,
-      quickPhotoOrderId: null,
       activePhotoOrderId: null,
-      activePhotoType: 'item'
+      activePhotoType: 'item',
+      activePhotoIndex: 0
     };
 
     function logAnalyticsEvent(name, params = {}) {
@@ -964,11 +980,49 @@
       state.orders = [];
     }
 
+    // Daftar foto barang. Order lama cuma punya satu foto di "photo".
+    function getPhotos(o) {
+      const list = Array.isArray(o?.photos) ? o.photos.filter(Boolean) : [];
+      return o?.photo && !list.includes(o.photo) ? [...list, o.photo] : list;
+    }
+
+    function setPhotos(order, list) {
+      order.photos = list;
+      order.photo = '';
+    }
+
+    // Memori browser cuma sekitar 5 MB. Foto yang sudah ada di Firebase tidak disimpan dobel,
+    // ordernya ditandai photosTrimmed supaya fotonya tidak pernah ditimpa kosong.
+    function orderForLocalStorage(o) {
+      if (pendingSync[o.id] || !(getPhotos(o).length || o.finePhoto)) return o;
+      const { photos, photo, finePhoto, ...rest } = o;
+      return { ...rest, photosTrimmed: true };
+    }
+
+    function orderForCloud(o) {
+      const { photosTrimmed, ...data } = o;
+      if (photosTrimmed) {
+        if (!getPhotos(data).length) {
+          delete data.photos;
+          delete data.photo;
+        }
+        if (!data.finePhoto) delete data.finePhoto;
+      }
+      return data;
+    }
+
+    // Lengkapi foto order lokal dari salinan di Firebase
+    function restorePhotos(o, cloud) {
+      if (!o.photosTrimmed || !cloud) return o;
+      const { photosTrimmed, ...rest } = o;
+      return { ...rest, photos: getPhotos(cloud), photo: '', finePhoto: o.finePhoto || cloud.finePhoto || '' };
+    }
+
     function saveOrders() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders.map(orderForLocalStorage)));
       } catch (e) {
-        showToast('Memori browser penuh, hapus foto lama atau backup JSON');
+        showToast('Memori HP penuh. Jangan tutup halaman ini sampai semua terkirim ke Firebase');
       }
     }
 
@@ -1110,7 +1164,7 @@
     function mergePendingOrders(cloudOrders) {
       const merged = cloudOrders.filter((o) => !pendingSync[o.id]);
       state.orders.forEach((o) => {
-        if (pendingSync[o.id] && pendingSync[o.id].op === 'set') merged.push(o);
+        if (pendingSync[o.id] && pendingSync[o.id].op === 'set') merged.push(restorePhotos(o, cloudOrders.find((c) => c.id === o.id)));
       });
       return merged;
     }
@@ -1315,8 +1369,10 @@
     function syncOrderToCloud(order) {
       if (!order || !order.id) return;
       const token = markPending(order.id, 'set');
+      // Simpan ulang setelah masuk antrean supaya foto yang belum terkirim ikut tersimpan di HP
+      if (getPhotos(order).length || order.finePhoto) saveOrders();
       if (!db) return;
-      db.collection(ORDERS_COL).doc(order.id).set(order, { merge: true })
+      db.collection(ORDERS_COL).doc(order.id).set(orderForCloud(order), { merge: true })
         .then(() => clearPending(order.id, token))
         .catch(onSyncFailed);
     }
@@ -1337,13 +1393,28 @@
         showToast('Firebase belum tersambung, perubahan ini cuma tersimpan di HP ini');
         return;
       }
-      db.collection(ORDERS_COL).get().then((snap) => {
-        const batch = db.batch();
-        snap.forEach((doc) => batch.delete(doc.ref));
-        list.forEach((o) => {
-          if (o && o.id) batch.set(db.collection(ORDERS_COL).doc(o.id), o);
-        });
-        return batch.commit();
+      db.collection(ORDERS_COL).get().then(async (snap) => {
+        const keep = new Set(list.map((o) => o.id));
+        const ops = list.map((o) => ({ ref: db.collection(ORDERS_COL).doc(o.id), data: orderForCloud(o) }));
+        snap.forEach((doc) => { if (!keep.has(doc.id)) ops.push({ ref: doc.ref }); });
+        // Sekali kirim ke Firestore maksimal 10 MB, jadi dipecah. Data lama dihapus paling akhir.
+        let batch = db.batch();
+        let count = 0;
+        let size = 0;
+        for (const op of ops) {
+          const opSize = op.data ? JSON.stringify(op.data).length : 0;
+          if (count && (count >= 400 || size + opSize > 5000000)) {
+            await batch.commit();
+            batch = db.batch();
+            count = 0;
+            size = 0;
+          }
+          if (op.data) batch.set(op.ref, op.data);
+          else batch.delete(op.ref);
+          count += 1;
+          size += opSize;
+        }
+        if (count) await batch.commit();
       }).catch((err) => {
         console.error('Ganti semua data di Firebase gagal', err);
         showToast('Gagal mengganti data di Firebase, cek koneksi lalu ulangi');
@@ -1362,43 +1433,65 @@
     }
 
     // --- Image Utilities ---
-    function compressImageFile(file, maxDim = 900, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.src = String(reader.result);
-        };
-        reader.readAsDataURL(file);
-      });
+    async function compressImageFile(file, maxDim = 1000) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = url;
+        });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        // Turunkan kualitas dulu, baru ukurannya, sampai muat
+        for (let dim = maxDim; dim >= 300; dim = Math.round(dim * 0.8)) {
+          const scale = Math.min(1, dim / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          for (const quality of [0.75, 0.6, 0.45]) {
+            const out = canvas.toDataURL('image/jpeg', quality);
+            if (out.length <= MAX_PHOTO_CHARS) return out;
+          }
+        }
+        throw new Error('Foto tidak bisa dikompres');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
 
-    async function shareOrDownloadPhoto(order, photoType = 'item') {
-      const dataUrl = photoType === 'fine' ? order?.finePhoto : order?.photo;
+    // Kompres satu-satu supaya HP tidak berat. Hasilnya foto yang berhasil saja.
+    async function compressPhotos(files, room) {
+      const picked = [...files].slice(0, Math.max(0, room));
+      const photos = [];
+      let failed = 0;
+      state.photoBusy += 1;
+      showToast(`Memproses ${picked.length} foto...`);
+      try {
+        for (const file of picked) {
+          try {
+            photos.push(await compressImageFile(file));
+          } catch (e) {
+            failed += 1;
+          }
+        }
+      } finally {
+        state.photoBusy -= 1;
+      }
+      const notes = [];
+      if (files.length > picked.length) notes.push(`${files.length - picked.length} foto tidak masuk, maksimal ${MAX_PHOTOS}`);
+      if (failed) notes.push(`${failed} foto gagal diproses`);
+      return { photos, note: notes.join(', ') };
+    }
+
+    async function shareOrDownloadPhoto(order, photoType = 'item', index = 0) {
+      const dataUrl = photoType === 'fine' ? order?.finePhoto : getPhotos(order)[index];
       if (!order || !dataUrl) return;
       const prefix = photoType === 'fine' ? 'bukti-denda-telat' : 'titip';
-      const filename = `${prefix}-${order.tag || 'foto'}.jpg`;
+      const filename = `${prefix}-${order.tag || 'foto'}${photoType === 'fine' ? '' : '-' + (index + 1)}.jpg`;
       const titleText = photoType === 'fine'
         ? `Bukti Bayar Denda Telat Ambil ${order.tag}`
         : `Foto Titipan ${order.tag}`;
@@ -2205,11 +2298,20 @@
 
         const timeNote = isCancelled && o.cancelledAt
           ? `Batal: ${escapeHtml(o.cancelledAt)}`
-          : o.status === 'picked_up' && o.pickedAt
-          ? `Diambil: ${escapeHtml(o.pickedAt)}`
-          : o.status === 'stored' && o.storedAt
-          ? `Masuk: ${escapeHtml(o.storedAt)}`
           : `Order: ${escapeHtml(o.createdAt || '-')}`;
+        const photos = getPhotos(o);
+        const timeBox = o.status === 'stored' || o.status === 'picked_up'
+          ? `<div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2">
+                <div class="text-[12px] text-slate-500">Terima barang</div>
+                <div class="font-bold text-slate-900">${escapeHtml(o.storedAt || '-')}</div>
+              </div>
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50 px-3 py-2">
+                <div class="text-[12px] text-slate-500">Ambil barang</div>
+                <div class="font-bold ${o.status === 'picked_up' ? 'text-slate-900' : 'text-slate-400'}">${o.status === 'picked_up' ? escapeHtml(o.pickedAt || '-') : 'Belum diambil'}</div>
+              </div>
+            </div>`
+          : '';
 
         const itemsPills = Array.isArray(o.itemsBreakdown) && o.itemsBreakdown.length
           ? `<div class="flex items-center gap-1 flex-wrap mt-1">${o.itemsBreakdown.map((it) =>
@@ -2261,8 +2363,10 @@
                 <div class="font-medium">${escapeHtml(o.item)}</div>
                 ${itemsPills}
               </div>
-              ${o.photo ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${escapeHtml(o.photo)}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border theme-border group-hover:opacity-90" /></button>` : ''}
+              ${photos.length ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${escapeHtml(photos[0])}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border theme-border group-hover:opacity-90" />${photos.length > 1 ? `<span class="absolute -top-1.5 -right-1.5 px-1.5 rounded-full theme-bg-main text-white text-[11px] font-bold">${photos.length}</span>` : ''}</button>` : ''}
             </div>
+
+            ${timeBox}
 
             ${lateBanner}
 
@@ -2285,7 +2389,7 @@
 
             <div class="flex items-center flex-wrap gap-2 pt-1">
               ${actionButtonsHtml}
-              <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">📷 ${o.photo ? 'Ganti Foto' : 'Foto'}</button>
+              <button type="button" data-action="quick-photo" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border theme-border theme-bg-soft theme-text text-xs font-bold transition whitespace-nowrap">📷 Foto${photos.length ? ` ${photos.length}/${MAX_PHOTOS}` : ''}</button>
               ${waHref ? `<a href="${escapeHtml(waHref)}" data-wa-link ${isMobileDevice() ? '' : 'target="_blank"'} rel="noopener noreferrer" class="py-2 px-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold hover:bg-emerald-100 transition whitespace-nowrap">${isCancelled ? 'Kirim WA · Batal' : 'Kirim Tag WA · ' + (isBaseLunas ? 'Lunas' : (Number(o.paid) || 0) > 0 ? 'DP' : 'Belum Bayar')}</a>` : ''}
               <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50">Edit</button>
               ${o.status === 'dp' ? `<button type="button" data-action="cancel" data-id="${escapeHtml(o.id)}" class="py-2 px-2.5 rounded-xl border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50">Batal Titip</button>` : ''}
@@ -2354,8 +2458,10 @@
       document.getElementById('fieldPaid').value = order ? order.paid : DP_AMOUNT;
       renderPresetRates();
 
-      state.draftPhoto = order && order.photo ? order.photo : '';
-      renderOrderPhotoPreview();
+      state.formSession += 1;
+      state.draftPhotos = getPhotos(order);
+      state.draftPhotosLocked = Boolean(order && order.photosTrimmed);
+      renderOrderPhotos();
 
       const hasLate = Boolean(order && isOrderLate(order));
       state.editOpenedLate = hasLate;
@@ -2370,18 +2476,19 @@
       modal.classList.add('flex');
     }
 
-    function renderOrderPhotoPreview() {
-      const wrap = document.getElementById('orderPhotoPreviewWrap');
-      const img = document.getElementById('orderPhotoPreviewImg');
-      if (state.draftPhoto) {
-        img.src = state.draftPhoto;
-        wrap.classList.remove('hidden');
-        wrap.classList.add('flex');
-      } else {
-        img.src = '';
-        wrap.classList.add('hidden');
-        wrap.classList.remove('flex');
-      }
+    function renderOrderPhotos() {
+      const count = state.draftPhotos.length;
+      document.getElementById('orderPhotoCount').textContent = state.draftPhotosLocked
+        ? 'Foto belum termuat, tunggu online'
+        : `${count}/${MAX_PHOTOS}`;
+      ['btnOrderCamera', 'btnOrderGallery'].forEach((id) => {
+        document.getElementById(id).disabled = state.draftPhotosLocked || count >= MAX_PHOTOS;
+      });
+      document.getElementById('orderPhotoList').innerHTML = state.draftPhotos.map((src, i) => `
+        <div class="relative">
+          <img src="${escapeHtml(src)}" alt="Foto barang ${i + 1}" class="w-16 h-16 rounded-lg object-cover border theme-border" />
+          <button type="button" data-remove-photo="${i}" aria-label="Hapus foto ${i + 1}" class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-rose-600 text-white text-xs font-bold border-2 border-white">✕</button>
+        </div>`).join('');
     }
 
     function renderFinePhotoPreview() {
@@ -2419,6 +2526,7 @@
       document.getElementById('lfFineAmount').value = Number(order.lateFineAmount) || LATE_FINE_FEE;
       document.getElementById('lfFinePaid').value = Number(order.lateFinePaid) > 0 ? Number(order.lateFinePaid) : LATE_FINE_FEE;
       state.lfDraftPhoto = order.finePhoto || '';
+      state.lfPhotoLocked = Boolean(order.photosTrimmed);
       renderLfPhotoPreview();
       const m = document.getElementById('lateFineModal');
       m.classList.remove('hidden');
@@ -2432,18 +2540,41 @@
     }
 
     function openPhotoModal(order, photoType = 'item') {
-      const src = photoType === 'fine' ? order?.finePhoto : order?.photo;
-      if (!order || !src) return;
+      if (!order || (photoType === 'fine' && !order.finePhoto)) return;
+      if (photoType === 'item' && order.photosTrimmed) {
+        showToast('Foto belum termuat, tunggu sampai online');
+        return;
+      }
       state.activePhotoOrderId = order.id;
       state.activePhotoType = photoType;
-      document.getElementById('photoModalTitle').textContent = photoType === 'fine'
-        ? `Bukti Payment Denda Telat · ${order.tag}`
-        : `Foto Barang · ${order.tag}`;
-      document.getElementById('photoModalSubtitle').textContent = `${order.name} · ${order.item}`;
-      document.getElementById('photoModalImg').src = src;
+      state.activePhotoIndex = 0;
+      renderPhotoModal();
       const m = document.getElementById('photoModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+    }
+
+    function renderPhotoModal() {
+      const order = state.orders.find((o) => o.id === state.activePhotoOrderId);
+      if (!order) return;
+      const isFine = state.activePhotoType === 'fine';
+      const photos = isFine ? [order.finePhoto].filter(Boolean) : getPhotos(order);
+      state.activePhotoIndex = Math.max(0, Math.min(state.activePhotoIndex, photos.length - 1));
+      const src = photos[state.activePhotoIndex] || '';
+      document.getElementById('photoModalTitle').textContent = isFine
+        ? `Bukti Payment Denda Telat · ${order.tag}`
+        : `Foto Barang · ${order.tag} (${photos.length}/${MAX_PHOTOS})`;
+      document.getElementById('photoModalSubtitle').textContent = `${order.name} · ${order.item}`;
+      const img = document.getElementById('photoModalImg');
+      if (src) img.src = src;
+      else img.removeAttribute('src');
+      img.classList.toggle('hidden', !src);
+      document.getElementById('photoModalEmpty').classList.toggle('hidden', Boolean(src));
+      document.getElementById('photoModalTools').classList.toggle('hidden', isFine);
+      ['btnSharePhoto', 'btnDeletePhotoFromModal'].forEach((id) => document.getElementById(id).classList.toggle('hidden', !src));
+      ['btnModalCamera', 'btnModalGallery'].forEach((id) => { document.getElementById(id).disabled = photos.length >= MAX_PHOTOS; });
+      document.getElementById('photoModalThumbs').innerHTML = photos.map((x, i) => `
+        <button type="button" data-photo-index="${i}" aria-label="Lihat foto ${i + 1}"><img src="${escapeHtml(x)}" alt="" class="w-12 h-12 rounded-lg object-cover border-2 ${i === state.activePhotoIndex ? 'border-[#0b5a86]' : 'border-transparent'}" /></button>`).join('');
     }
 
     function closePhotoModal() {
@@ -2550,6 +2681,10 @@
 
     document.getElementById('orderForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      if (state.photoBusy) {
+        showToast('Foto masih diproses, tunggu sebentar');
+        return;
+      }
       const id = document.getElementById('fieldId').value;
       const total = Math.max(0, parseInt(document.getElementById('fieldTotal').value, 10) || 0);
       const paid = Math.max(0, parseInt(document.getElementById('fieldPaid').value, 10) || 0);
@@ -2593,7 +2728,8 @@
         lateFinePaid,
         finePhoto: latePickup ? (state.draftFinePhoto || '') : '',
         status,
-        photo: state.draftPhoto || '',
+        photos: state.draftPhotos,
+        photo: '',
         createdAt: nowStamp(),
         storedAt: status === 'stored' || status === 'picked_up' ? nowStamp() : '',
         pickedAt: status === 'picked_up' ? nowStamp() : '',
@@ -2617,9 +2753,18 @@
       const existing = id ? state.orders.find((o) => o.id === id) : null;
       if (id && existing) {
         payload.createdAt = existing.createdAt || payload.createdAt;
-        if (existing.storedAt) payload.storedAt = existing.storedAt;
-        if (existing.pickedAt) payload.pickedAt = existing.pickedAt;
-        if (existing.pickedAtIso) payload.pickedAtIso = existing.pickedAtIso;
+        // Waktu terima & ambil yang sudah tercatat tidak ditimpa waktu edit
+        if (existing.storedAt && payload.status !== 'dp') payload.storedAt = existing.storedAt;
+        if (existing.pickedAt && payload.status === 'picked_up') {
+          payload.pickedAt = existing.pickedAt;
+          payload.pickedAtIso = existing.pickedAtIso || '';
+        }
+        // Form dibuka sebelum foto termuat: pakai foto yang ada di order, jangan ditimpa kosong
+        if (state.draftPhotosLocked) {
+          payload.photos = getPhotos(existing);
+          payload.finePhoto = payload.finePhoto || (payload.latePickup ? existing.finePhoto || '' : '');
+          if (existing.photosTrimmed) payload.photosTrimmed = true;
+        }
         const idx = state.orders.findIndex((o) => o.id === id);
         if (idx !== -1) state.orders[idx] = payload;
         showToast('Data diperbarui');
@@ -2693,7 +2838,7 @@
       order.lateWaived = false;
       order.lateFineAmount = Math.max(0, parseInt(document.getElementById('lfFineAmount').value, 10) || 0);
       order.lateFinePaid = Math.max(0, parseInt(document.getElementById('lfFinePaid').value, 10) || 0);
-      order.finePhoto = state.lfDraftPhoto || '';
+      order.finePhoto = state.lfDraftPhoto || (state.lfPhotoLocked ? order.finePhoto || '' : '');
       saveOrders();
       syncOrderToCloud(order);
       closeLateFineModal();
@@ -2773,10 +2918,7 @@
         renderAll();
         showToast(`${order.tag} dikembalikan ke Barang dititip`);
       } else if (action === 'quick-photo') {
-        state.quickPhotoOrderId = id;
-        const inp = document.getElementById('quickPhotoInput');
-        inp.value = '';
-        inp.click();
+        openPhotoModal(order, 'item');
       } else if (action === 'view-photo') {
         openPhotoModal(order, 'item');
       } else if (action === 'view-fine-photo') {
@@ -2849,11 +2991,13 @@
 
     document.getElementById('btnExportJson').addEventListener('click', () => {
       downloadFile('arirang-titip-backup.json', JSON.stringify(state.orders, null, 2), 'application/json');
-      showToast('File JSON didownload');
+      showToast(state.orders.some((o) => o.photosTrimmed)
+        ? 'File JSON didownload, tapi sebagian foto belum ikut karena belum termuat'
+        : 'File JSON didownload');
     });
 
     document.getElementById('btnExportCsv').addEventListener('click', () => {
-      const headers = ['Tag', 'Hari', 'Nama', 'WA', 'Troli', 'Barang', 'Tarif', 'Dibayar', 'Telat_Ambil', 'Denda_Telat', 'Denda_Dibayar', 'Status', 'Masuk', 'Diambil'];
+      const headers = ['Tag', 'Hari', 'Nama', 'WA', 'Troli', 'Barang', 'Tarif', 'Dibayar', 'Telat_Ambil', 'Denda_Telat', 'Denda_Dibayar', 'Status', 'Waktu_Terima', 'Waktu_Ambil'];
       const rows = state.orders.map((o) => {
         const late = isOrderLate(o);
         return [
@@ -3121,27 +3265,66 @@
       });
     });
 
-    document.getElementById('btnPickOrderPhoto').addEventListener('click', () => {
-      const inp = document.getElementById('fieldPhotoInput');
-      inp.value = '';
-      inp.click();
-    });
+    function bindPhotoPicker(buttonId, inputId, onFiles) {
+      const input = document.getElementById(inputId);
+      document.getElementById(buttonId).addEventListener('click', () => {
+        input.value = '';
+        input.click();
+      });
+      input.addEventListener('change', () => {
+        if (input.files && input.files.length) onFiles([...input.files]);
+      });
+    }
 
-    document.getElementById('fieldPhotoInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        state.draftPhoto = await compressImageFile(file);
-        renderOrderPhotoPreview();
-        showToast('Foto barang siap disimpan');
-      } catch (err) {
-        showToast('Gagal memproses foto');
+    async function addFormPhotos(files) {
+      const session = state.formSession;
+      const { photos, note } = await compressPhotos(files, MAX_PHOTOS - state.draftPhotos.length);
+      // Form sudah dipakai untuk order lain
+      if (session !== state.formSession) return;
+      state.draftPhotos = [...state.draftPhotos, ...photos].slice(0, MAX_PHOTOS);
+      renderOrderPhotos();
+      showToast(note || `${photos.length} foto siap disimpan`);
+    }
+
+    async function addOrderPhotos(files) {
+      const id = state.activePhotoOrderId;
+      const before = state.orders.find((o) => o.id === id);
+      if (!before) return;
+      const { photos, note } = await compressPhotos(files, MAX_PHOTOS - getPhotos(before).length);
+      // Data bisa sudah diperbarui dari Firebase selama foto diproses
+      const order = state.orders.find((o) => o.id === id);
+      if (!order || !photos.length) {
+        showToast(note || 'Foto tidak tersimpan');
+        return;
       }
+      setPhotos(order, [...getPhotos(order), ...photos].slice(0, MAX_PHOTOS));
+      saveOrders();
+      syncOrderToCloud(order);
+      renderOrders();
+      if (state.activePhotoOrderId === id) {
+        state.activePhotoIndex = getPhotos(order).length - 1;
+        renderPhotoModal();
+      }
+      showToast(note || `${photos.length} foto ${order.tag} tersimpan`);
+    }
+
+    bindPhotoPicker('btnOrderCamera', 'fieldPhotoCamera', addFormPhotos);
+    bindPhotoPicker('btnOrderGallery', 'fieldPhotoGallery', addFormPhotos);
+    bindPhotoPicker('btnModalCamera', 'modalPhotoCamera', addOrderPhotos);
+    bindPhotoPicker('btnModalGallery', 'modalPhotoGallery', addOrderPhotos);
+
+    document.getElementById('orderPhotoList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-photo]');
+      if (!btn) return;
+      state.draftPhotos = state.draftPhotos.filter((_, i) => i !== Number(btn.dataset.removePhoto));
+      renderOrderPhotos();
     });
 
-    document.getElementById('btnRemoveOrderPhoto').addEventListener('click', () => {
-      state.draftPhoto = '';
-      renderOrderPhotoPreview();
+    document.getElementById('photoModalThumbs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-photo-index]');
+      if (!btn) return;
+      state.activePhotoIndex = Number(btn.dataset.photoIndex);
+      renderPhotoModal();
     });
 
     document.getElementById('btnPickFinePhoto').addEventListener('click', () => {
@@ -3167,29 +3350,11 @@
       renderFinePhotoPreview();
     });
 
-    document.getElementById('quickPhotoInput').addEventListener('change', async (e) => {
-      const file = e.target.files && e.target.files[0];
-      const id = state.quickPhotoOrderId;
-      state.quickPhotoOrderId = null;
-      if (!file || !id) return;
-      const order = state.orders.find((o) => o.id === id);
-      if (!order) return;
-      try {
-        order.photo = await compressImageFile(file);
-        saveOrders();
-        syncOrderToCloud(order);
-        renderOrders();
-        showToast(`Foto ${order.tag} tersimpan`);
-      } catch (err) {
-        showToast('Gagal memproses foto');
-      }
-    });
-
     document.getElementById('btnClosePhotoModal').addEventListener('click', closePhotoModal);
 
     document.getElementById('btnSharePhoto').addEventListener('click', () => {
       const order = state.orders.find((o) => o.id === state.activePhotoOrderId);
-      if (order) shareOrDownloadPhoto(order, state.activePhotoType);
+      if (order) shareOrDownloadPhoto(order, state.activePhotoType, state.activePhotoIndex);
     });
 
     document.getElementById('btnDeletePhotoFromModal').addEventListener('click', () => {
@@ -3197,17 +3362,19 @@
       const photoType = state.activePhotoType;
       const order = state.orders.find((o) => o.id === id);
       if (!order) return;
-      const label = photoType === 'fine' ? 'foto bukti payment denda' : 'foto dokumentasi barang';
+      const src = getPhotos(order)[state.activePhotoIndex];
+      const label = photoType === 'fine' ? 'foto bukti payment denda' : `foto ke-${state.activePhotoIndex + 1} barang`;
       openConfirm('Hapus Foto', `Hapus ${label} ${order.tag}?`, 'Ya, Hapus', () => {
-        if (photoType === 'fine') {
-          order.finePhoto = '';
-        } else {
-          order.photo = '';
-        }
+        // Ambil ulang ordernya, bisa sudah diperbarui dari Firebase selama konfirmasi terbuka
+        const current = state.orders.find((o) => o.id === id);
+        if (!current) return;
+        if (photoType === 'fine') current.finePhoto = '';
+        else setPhotos(current, getPhotos(current).filter((x) => x !== src));
         saveOrders();
-        syncOrderToCloud(order);
-        closePhotoModal();
+        syncOrderToCloud(current);
         renderOrders();
+        if (photoType === 'fine' || !getPhotos(current).length) closePhotoModal();
+        else renderPhotoModal();
         showToast('Foto dihapus');
       });
     });
