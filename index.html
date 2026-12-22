@@ -28,6 +28,7 @@
   </script>
   <!-- Firebase SDK (App, Firestore & Analytics) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -185,6 +186,8 @@
           Atur Jam
         </button>
       </div>
+
+      <div id="scheduleTestBar" class="hidden rounded-xl bg-amber-100 border border-amber-300 px-3 py-2 text-xs font-bold text-amber-900"></div>
 
       <div class="grid grid-cols-[1fr_1fr_1.5fr] gap-2 text-center">
         <div class="papan-kotak rounded-md px-1 py-2">
@@ -345,7 +348,7 @@
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="text-xs font-semibold text-slate-600">Pilih Jumlah Item Barang (Besar / Kecil)</label>
+            <label class="text-xs font-semibold text-slate-600">Pilih Jumlah Item Barang *</label>
             <button id="btnManageRatesFromOrder" type="button" class="text-[12px] font-bold theme-text hover:underline">Atur Master Tarif</button>
           </div>
           <div class="space-y-1.5 mb-2.5" id="presetRates"></div>
@@ -497,8 +500,30 @@
     </div>
   </div>
 
+  <!-- Layar Login (menutup semua isi sampai login berhasil) -->
+  <div id="loginScreen" class="fixed inset-0 z-[70] flex items-center justify-center bg-[#0b5a86] p-4">
+    <form id="loginForm" class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3 shadow-xl">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Login Tim Fingtuls</h2>
+        <p id="loginInfo" class="text-xs text-slate-500 mt-0.5">Memeriksa login...</p>
+      </div>
+      <div id="loginFields" class="hidden space-y-3">
+        <div>
+          <label for="loginEmail" class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input id="loginEmail" type="email" required autocomplete="username" class="w-full px-3 py-2 text-base rounded-lg border border-slate-200 theme-ring" />
+        </div>
+        <div>
+          <label for="loginPassword" class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" class="w-full px-3 py-2 text-base rounded-lg border border-slate-200 theme-ring" />
+        </div>
+        <p id="loginError" role="alert" class="hidden text-xs font-semibold text-rose-600"></p>
+        <button id="btnLogin" type="submit" class="w-full py-2.5 rounded-xl theme-bg-main text-white text-sm font-extrabold disabled:opacity-60">Masuk</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Modal: Confirm Delete -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#041a2a]/70 p-4">
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-[#041a2a]/70 p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl p-4 space-y-3 shadow-xl">
       <h3 class="text-sm font-bold text-slate-900" id="confirmTitle">Konfirmasi</h3>
       <p class="text-xs text-slate-600" id="confirmDesc">Yakin mau hapus data ini?</p>
@@ -529,6 +554,10 @@
         <button id="btnResetSample" type="button" class="flex-1 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Muat Contoh Data</button>
         <button id="btnClearAll" type="button" class="flex-1 py-2 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50">Kosongkan Semua</button>
       </div>
+      <div class="border-t border-slate-100 pt-3 flex items-center justify-between gap-2">
+        <span id="loginUserLabel" class="text-xs text-slate-500 truncate"></span>
+        <button id="btnLogout" type="button" class="shrink-0 py-2 px-4 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Logout</button>
+      </div>
     </div>
   </div>
 
@@ -536,7 +565,7 @@
   <div id="ratesModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
       <div class="sticky top-0 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Master Tarif Item (Besar / Kecil)</h3>
+        <h3 class="text-base font-bold text-slate-900">Master Tarif Item</h3>
         <button id="btnCloseRates" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
       </div>
       <div class="p-4 space-y-4">
@@ -544,11 +573,8 @@
           <input type="hidden" id="rateFieldId" />
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-[12px] font-semibold text-slate-600 mb-1">Ukuran *</label>
-              <select id="rateFieldSize" class="w-full px-2 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring">
-                <option value="Kecil">Barang Kecil</option>
-                <option value="Besar">Barang Besar</option>
-              </select>
+              <label class="block text-[12px] font-semibold text-slate-600 mb-1">Kategori *</label>
+              <select id="rateFieldSize" class="w-full px-2 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring"></select>
             </div>
             <div>
               <label class="block text-[12px] font-semibold text-slate-600 mb-1">Nama Item *</label>
@@ -564,6 +590,8 @@
             <button id="btnCancelRateEdit" type="button" class="hidden py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600">Batal</button>
           </div>
         </form>
+
+        <button id="btnManageCategories" type="button" class="w-full py-2 rounded-lg border theme-border theme-text text-xs font-bold">Atur Kategori &amp; Slot</button>
 
         <div id="ratesList" class="space-y-2"></div>
 
@@ -636,6 +664,15 @@
           <button type="button" id="btnCancelSchedule" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl theme-bg-main text-white text-sm font-bold shadow-sm transition">Simpan Waktu</button>
         </div>
+        <button type="button" id="btnResetSchedule" class="w-full py-2 rounded-xl border border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50">Reset ke Jadwal Asli (19:00 - 22:00)</button>
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
+          <p class="text-xs text-amber-900"><strong>Tes pakai waktu sekarang.</strong> Hari yang dipilih di atas dianggap berlangsung hari ini, di semua HP. Jangan lupa Reset setelah selesai.</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-sched-test="live" class="py-2 px-1 rounded-lg border border-amber-300 bg-white text-amber-900 text-[12px] font-bold hover:bg-amber-100">Konser mulai</button>
+            <button type="button" data-sched-test="pickup" class="py-2 px-1 rounded-lg border border-amber-300 bg-white text-amber-900 text-[12px] font-bold hover:bg-amber-100">Konser selesai</button>
+            <button type="button" data-sched-test="late" class="py-2 px-1 rounded-lg border border-amber-300 bg-white text-amber-900 text-[12px] font-bold hover:bg-amber-100">1 menit lagi telat</button>
+          </div>
+        </div>
       </form>
     </div>
   </div>
@@ -665,13 +702,13 @@
 
   <!-- Modal: Atur Slot Per Hari -->
   <div id="slotsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#041a2a]/70 p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-sm rounded-t-2xl sm:rounded-2xl shadow-xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Atur Kuota Slot per Hari</h3>
+    <div class="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="sticky top-0 z-10 bg-white px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Atur Slot &amp; Kategori</h3>
         <button id="btnCloseSlots" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
       </div>
       <form id="slotsForm" class="p-4 space-y-3">
-        <p class="text-xs text-slate-500">Setiap order aktif (Booking/DP &amp; Dititip) otomatis mengurangi sisa slot di hari tersebut.</p>
+        <p class="text-xs text-slate-500">Total slot per hari. Setiap order aktif (Booking/DP &amp; Dititip) memakai slot sesuai kategori barangnya.</p>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Day 1 · 26 Desember 2026</label>
           <input id="slotInput26" type="number" min="0" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 theme-ring" />
@@ -689,11 +726,39 @@
           <button type="submit" class="flex-1 py-2.5 rounded-xl theme-bg-main text-white text-sm font-bold shadow-sm transition">Simpan Slot</button>
         </div>
       </form>
+      <div class="p-4 border-t border-slate-100 space-y-3">
+        <div>
+          <h4 class="text-sm font-bold text-slate-900">Master Kategori Barang</h4>
+          <p class="text-xs text-slate-500">Tentukan tiap barang memakai berapa slot, dan batas jumlahnya per hari kalau perlu.</p>
+        </div>
+        <form id="categoryForm" class="theme-bg-soft border theme-border rounded-xl p-3 space-y-2.5">
+          <input type="hidden" id="catFieldId" />
+          <div>
+            <label for="catFieldName" class="block text-[12px] font-semibold text-slate-600 mb-1">Nama Kategori *</label>
+            <input id="catFieldName" type="text" required maxlength="20" placeholder="cth: Koper" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="catFieldSlot" class="block text-[12px] font-semibold text-slate-600 mb-1">Slot per Barang *</label>
+              <input id="catFieldSlot" type="number" min="1" step="1" required placeholder="3" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
+            </div>
+            <div>
+              <label for="catFieldMax" class="block text-[12px] font-semibold text-slate-600 mb-1">Maks. Barang / Hari</label>
+              <input id="catFieldMax" type="number" min="1" step="1" placeholder="Tanpa batas" class="w-full px-2.5 py-1.5 text-sm rounded-lg border border-slate-200 bg-white theme-ring" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnSaveCategory" type="submit" class="flex-1 py-2 rounded-lg theme-bg-main text-white text-xs font-bold transition">+ Tambah Kategori</button>
+            <button id="btnCancelCategoryEdit" type="button" class="hidden py-2 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600">Batal</button>
+          </div>
+        </form>
+        <div id="categoriesList" class="space-y-2"></div>
+      </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
     // Konfigurasi Firebase
@@ -719,6 +784,9 @@
     const SLOTS_STORAGE_KEY = 'arirang_titip_slots_v1';
     const TROLLEYS_STORAGE_KEY = 'arirang_titip_trolleys_v1';
     const SCHEDULE_STORAGE_KEY = 'arirang_titip_schedule_v1';
+    const PENDING_STORAGE_KEY = 'arirang_titip_pending_v1';
+    const CATEGORIES_STORAGE_KEY = 'arirang_titip_categories_v1';
+    const LOGIN_STORAGE_KEY = 'arirang_titip_login_v1';
     const DEFAULT_SLOTS = { '26 Des': 20, '27 Des': 20, '29 Des': 20 };
     const LATE_FINE_FEE = 15000;
 
@@ -732,6 +800,13 @@
       '27 Des': { dateIso: '2026-12-27', start: '19:00', end: '22:00' },
       '29 Des': { dateIso: '2026-12-29', start: '19:00', end: '22:00' }
     };
+
+    // slot = slot terpakai per barang, max = batas barang per hari (0 = tanpa batas)
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat-1', name: 'Kecil', slot: 1, max: 0 },
+      { id: 'cat-2', name: 'Besar', slot: 2, max: 0 },
+      { id: 'cat-3', name: 'Koper', slot: 3, max: 0 }
+    ];
 
     const DEFAULT_RATES = [
       { id: 'rate-1', size: 'Kecil', name: 'Barang Kecil (Ransel / Tote)', price: 15000 },
@@ -750,7 +825,7 @@
         total: 30000,
         paid: 15000,
         latePickup: false,
-        lateExempt: false,
+        lateWaived: false,
         lateFineAmount: 0,
         lateFinePaid: 0,
         finePhoto: '',
@@ -771,7 +846,7 @@
         total: 30000,
         paid: 30000,
         latePickup: false,
-        lateExempt: false,
+        lateWaived: false,
         lateFineAmount: 0,
         lateFinePaid: 0,
         finePhoto: '',
@@ -792,7 +867,7 @@
         total: 30000,
         paid: 30000,
         latePickup: false,
-        lateExempt: false,
+        lateWaived: false,
         lateFineAmount: 0,
         lateFinePaid: 0,
         finePhoto: '',
@@ -813,7 +888,7 @@
         total: 15000,
         paid: 15000,
         latePickup: false,
-        lateExempt: false,
+        lateWaived: false,
         lateFineAmount: 0,
         lateFinePaid: 0,
         finePhoto: '',
@@ -830,6 +905,8 @@
       rates: [],
       slots: { ...DEFAULT_SLOTS },
       trolleys: [],
+      categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+      orphanItems: [],
       schedules: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
       selectedItemsQty: {},
       dayFilter: 'all',
@@ -839,6 +916,7 @@
       draftPhoto: '',
       draftFinePhoto: '',
       lfDraftPhoto: '',
+      editOpenedLate: false,
       quickPhotoOrderId: null,
       activePhotoOrderId: null,
       activePhotoType: 'item'
@@ -864,8 +942,7 @@
           }
         }
       } catch (e) {}
-      state.orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
-      saveOrders();
+      state.orders = [];
     }
 
     function saveOrders() {
@@ -894,6 +971,19 @@
     function saveRates() {
       try {
         localStorage.setItem(RATES_STORAGE_KEY, JSON.stringify(state.rates));
+      } catch (e) {}
+    }
+
+    function loadCategories() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CATEGORIES_STORAGE_KEY) || 'null');
+        if (Array.isArray(parsed) && parsed.length) state.categories = parsed;
+      } catch (e) {}
+    }
+
+    function saveCategories() {
+      try {
+        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(state.categories));
       } catch (e) {}
     }
 
@@ -960,12 +1050,80 @@
       } catch (e) {}
     }
 
-    function setSyncStatus(status) {
+    // Antrean perubahan yang belum dikonfirmasi server: { [orderId]: { op: 'set' | 'delete', token } }
+    let pendingSync = {};
+    let cloudReachable = null;
+
+    function loadPendingSync() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PENDING_STORAGE_KEY) || '{}');
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) pendingSync = parsed;
+      } catch (e) {}
+    }
+
+    function savePendingSync() {
+      try {
+        localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(pendingSync));
+      } catch (e) {}
+      refreshSyncBadge();
+    }
+
+    function markPending(id, op) {
+      const token = Date.now() + '-' + Math.random().toString(36).slice(2);
+      pendingSync[id] = { op, token };
+      savePendingSync();
+      return token;
+    }
+
+    function clearPending(id, token) {
+      // Jangan hapus tanda kalau sudah ada perubahan yang lebih baru
+      if (!pendingSync[id] || pendingSync[id].token !== token) return;
+      delete pendingSync[id];
+      savePendingSync();
+    }
+
+    function onSyncFailed(err) {
+      console.error('Sync Firebase gagal', err);
+      showToast('Gagal kirim ke Firebase, data masih tersimpan di HP ini');
+    }
+
+    // Data cloud + perubahan lokal yang belum terkirim
+    function mergePendingOrders(cloudOrders) {
+      const merged = cloudOrders.filter((o) => !pendingSync[o.id]);
+      state.orders.forEach((o) => {
+        if (pendingSync[o.id] && pendingSync[o.id].op === 'set') merged.push(o);
+      });
+      return merged;
+    }
+
+    function flushPendingSync() {
+      Object.keys(pendingSync).forEach((id) => {
+        if (pendingSync[id].op === 'delete') {
+          deleteOrderFromCloud(id);
+          return;
+        }
+        const order = state.orders.find((o) => o.id === id);
+        if (order) syncOrderToCloud(order);
+        else clearPending(id, pendingSync[id].token);
+      });
+    }
+
+    function refreshSyncBadge() {
+      const waiting = Object.keys(pendingSync).length;
+      if (waiting) setSyncStatus('pending', waiting);
+      else if (cloudReachable === null) setSyncStatus('connecting');
+      else setSyncStatus(cloudReachable && navigator.onLine !== false ? 'online' : 'error');
+    }
+
+    function setSyncStatus(status, waiting = 0) {
       const el = document.getElementById('syncBadge');
       if (!el) return;
       if (status === 'online') {
         el.textContent = 'Firebase Sync';
         el.className = 'px-2 py-0.5 rounded-full bg-[#063a5b] text-[11px] font-extrabold text-emerald-100 shrink-0';
+      } else if (status === 'pending') {
+        el.textContent = `${waiting} belum terkirim`;
+        el.className = 'px-2 py-0.5 rounded-full bg-[#063a5b] text-[11px] font-extrabold text-amber-100 shrink-0';
       } else if (status === 'error') {
         el.textContent = 'Offline / Lokal';
         el.className = 'px-2 py-0.5 rounded-full bg-[#063a5b] text-[11px] font-extrabold text-amber-100 shrink-0';
@@ -975,32 +1133,126 @@
       }
     }
 
+    // --- Login ---
+    // Layar login cuma tampilan. Yang benar-benar mengunci data adalah Firestore Rules.
+    let appStarted = false;
+    let loggingOut = false;
+
+    function startApp(email) {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('flex');
+      document.getElementById('loginUserLabel').textContent = email || '';
+      if (appStarted) return;
+      appStarted = true;
+      loadPendingSync();
+      loadOrders();
+      renderAll();
+      initFirebaseSync();
+    }
+
+    function showLoginForm() {
+      document.getElementById('loginInfo').textContent = 'Masuk dulu untuk lihat data titipan.';
+      document.getElementById('loginFields').classList.remove('hidden');
+    }
+
+    function initAuth() {
+      try {
+        app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        firebase.auth().onAuthStateChanged((user) => {
+          if (loggingOut) return;
+          if (user) {
+            try { localStorage.setItem(LOGIN_STORAGE_KEY, '1'); } catch (e) {}
+            startApp(user.email);
+          } else if (appStarted) {
+            // Sesi dicabut dari server: kembali ke layar login, data yang belum terkirim tetap disimpan
+            try { localStorage.removeItem(LOGIN_STORAGE_KEY); } catch (e) {}
+            location.reload();
+          } else {
+            showLoginForm();
+          }
+        });
+      } catch (e) {
+        console.error('Firebase gagal dimuat', e);
+        let loggedInBefore = false;
+        try { loggedInBefore = localStorage.getItem(LOGIN_STORAGE_KEY) === '1'; } catch (err) {}
+        // HP yang sudah pernah login tetap bisa mencatat walau Firebase gagal dimuat
+        if (loggedInBefore) startApp('');
+        else document.getElementById('loginInfo').textContent = 'Firebase gagal dimuat. Cek koneksi lalu refresh halaman ini.';
+      }
+    }
+
+    function loginErrorText(code) {
+      if (code === 'auth/network-request-failed') return 'Tidak ada koneksi. Coba lagi.';
+      if (code === 'auth/too-many-requests') return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+      if (code === 'auth/operation-not-allowed' || code === 'auth/configuration-not-found') return 'Login Email/Password belum diaktifkan di Firebase Console.';
+      if (code === 'auth/user-disabled') return 'Akun ini dinonaktifkan.';
+      if (['auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(code)) return 'Email atau password salah.';
+      return 'Login gagal. Coba lagi.';
+    }
+
+    async function logout() {
+      loggingOut = true;
+      try {
+        await firebase.auth().signOut();
+      } catch (e) {
+        loggingOut = false;
+        console.error('Logout gagal', e);
+        showToast('Logout gagal, coba lagi');
+        return;
+      }
+      // Jangan tinggalkan data customer di HP ini
+      [STORAGE_KEY, PENDING_STORAGE_KEY, LOGIN_STORAGE_KEY].forEach((k) => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
+      try {
+        if (db) {
+          await db.terminate();
+          await db.clearPersistence();
+        }
+      } catch (e) {
+        console.warn('Cache Firestore tidak terhapus', e);
+      }
+      location.reload();
+    }
+
     function initFirebaseSync() {
       try {
         if (!window.firebase) {
-          setSyncStatus('error');
+          cloudReachable = false;
+          refreshSyncBadge();
           return;
         }
-        app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
+        // Simpan antrean Firestore di HP supaya tetap ada setelah refresh / tab ditutup
+        db.enablePersistence({ synchronizeTabs: true }).catch((err) => console.warn('Mode offline Firestore tidak aktif', err));
         if (typeof firebase.analytics === 'function') {
           analytics = firebase.analytics();
         }
 
         db.collection(ORDERS_COL).onSnapshot(
+          { includeMetadataChanges: true },
           (snap) => {
-            setSyncStatus('online');
-            if (!snap.empty) {
+            cloudReachable = !snap.metadata.fromCache;
+            refreshSyncBadge();
+            // Kosong dari server = memang sudah dikosongkan. Kosong dari cache = belum tentu.
+            if (snap.docChanges().length || (snap.empty && !snap.metadata.fromCache)) {
               const cloudOrders = [];
               snap.forEach((doc) => cloudOrders.push({ id: doc.id, ...doc.data() }));
-              cloudOrders.sort((a, b) => String(b.id).localeCompare(String(a.id)));
-              state.orders = cloudOrders;
+              const merged = mergePendingOrders(cloudOrders);
+              merged.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+              state.orders = merged;
               saveOrders();
               renderAll();
             }
           },
-          () => setSyncStatus('error')
+          (err) => {
+            console.error('Listener Firebase gagal', err);
+            cloudReachable = false;
+            refreshSyncBadge();
+            if (err && err.code === 'permission-denied') showToast('Akun ini belum diizinkan di Firestore Rules');
+          }
         );
+        flushPendingSync();
 
         db.collection(SETTINGS_COL).doc(SETTINGS_DOC).onSnapshot(
           (doc) => {
@@ -1010,6 +1262,11 @@
               state.rates = d.rates;
               saveRates();
               renderPresetRates();
+            }
+            if (Array.isArray(d.categories) && d.categories.length) {
+              state.categories = d.categories;
+              saveCategories();
+              refreshCategoryViews();
             }
             if (d.slots && typeof d.slots === 'object') {
               state.slots = { ...DEFAULT_SLOTS, ...d.slots };
@@ -1025,28 +1282,42 @@
             if (d.schedules && typeof d.schedules === 'object') {
               state.schedules = { ...JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)), ...d.schedules };
               saveSchedules();
-              renderConcertTimer();
+              renderAll();
             }
           },
           () => {}
         );
       } catch (e) {
-        setSyncStatus('error');
+        cloudReachable = false;
+        refreshSyncBadge();
       }
     }
 
     function syncOrderToCloud(order) {
-      if (!db || !order || !order.id) return;
-      db.collection(ORDERS_COL).doc(order.id).set(order, { merge: true }).catch(() => {});
+      if (!order || !order.id) return;
+      const token = markPending(order.id, 'set');
+      if (!db) return;
+      db.collection(ORDERS_COL).doc(order.id).set(order, { merge: true })
+        .then(() => clearPending(order.id, token))
+        .catch(onSyncFailed);
     }
 
     function deleteOrderFromCloud(id) {
-      if (!db || !id) return;
-      db.collection(ORDERS_COL).doc(id).delete().catch(() => {});
+      if (!id) return;
+      const token = markPending(id, 'delete');
+      if (!db) return;
+      db.collection(ORDERS_COL).doc(id).delete()
+        .then(() => clearPending(id, token))
+        .catch(onSyncFailed);
     }
 
     function replaceAllOrdersInCloud(list) {
-      if (!db) return;
+      pendingSync = {};
+      savePendingSync();
+      if (!db) {
+        showToast('Firebase belum tersambung, perubahan ini cuma tersimpan di HP ini');
+        return;
+      }
       db.collection(ORDERS_COL).get().then((snap) => {
         const batch = db.batch();
         snap.forEach((doc) => batch.delete(doc.ref));
@@ -1054,7 +1325,10 @@
           if (o && o.id) batch.set(db.collection(ORDERS_COL).doc(o.id), o);
         });
         return batch.commit();
-      }).catch(() => {});
+      }).catch((err) => {
+        console.error('Ganti semua data di Firebase gagal', err);
+        showToast('Gagal mengganti data di Firebase, cek koneksi lalu ulangi');
+      });
     }
 
     function syncSettingsToCloud() {
@@ -1062,6 +1336,7 @@
       db.collection(SETTINGS_COL).doc(SETTINGS_DOC).set({
         rates: state.rates,
         slots: state.slots,
+        categories: state.categories,
         trolleys: state.trolleys,
         schedules: state.schedules
       }, { merge: true }).catch(() => {});
@@ -1131,9 +1406,107 @@
     }
 
     // --- Slot Quota ---
+    // Kategori barang ikut tarifnya, jadi salah kategori di Master Tarif bisa dikoreksi belakangan
+    function getItemCategory(it) {
+      const rate = state.rates.find((x) => x.id === it.id);
+      return state.categories.find((c) => c.name === (rate || it).size);
+    }
+
+    function getOrderItems(o) {
+      return Array.isArray(o.itemsBreakdown) ? o.itemsBreakdown.filter((it) => it && Number(it.qty) > 0) : [];
+    }
+
+    function getOrderItemCount(o) {
+      return getOrderItems(o).reduce((sum, it) => sum + Number(it.qty), 0) || 1;
+    }
+
+    function getOrderSlots(o) {
+      const total = getOrderItems(o).reduce((sum, it) => {
+        const cat = getItemCategory(it);
+        return sum + Number(it.qty) * (Number(cat ? cat.slot : it.slot) || 1);
+      }, 0);
+      // Order lama tanpa rincian barang dihitung 1 slot
+      return total || 1;
+    }
+
+    function countCategoryItems(orders, catId) {
+      return orders.reduce((sum, o) => sum + getOrderItems(o).reduce((s, it) => {
+        const cat = getItemCategory(it);
+        return s + (cat && cat.id === catId ? Number(it.qty) : 0);
+      }, 0), 0);
+    }
+
+    // Cek sebelum simpan. Order lama yang pemakaiannya tidak bertambah selalu boleh disimpan.
+    function checkQuota(order, existing) {
+      if (order.status === 'picked_up') return {};
+      const others = state.orders.filter((o) => o.id !== order.id && o.day === order.day && o.status !== 'picked_up');
+      const before = existing && existing.day === order.day && existing.status !== 'picked_up' ? [existing] : [];
+      for (const cat of state.categories) {
+        const max = Number(cat.max) || 0;
+        const mine = countCategoryItems([order], cat.id);
+        if (!max || mine <= countCategoryItems(before, cat.id)) continue;
+        const left = Math.max(0, max - countCategoryItems(others, cat.id));
+        if (mine > left) {
+          return { blocked: `Kuota ${cat.name} ${order.day} maksimal ${max} barang, sisa ${left}` };
+        }
+      }
+      const cap = Math.max(0, Number(state.slots?.[order.day]) || 0);
+      const left = Math.max(0, cap - others.reduce((sum, o) => sum + getOrderSlots(o), 0));
+      const need = getOrderSlots(order);
+      if (need > left && need > before.reduce((sum, o) => sum + getOrderSlots(o), 0)) {
+        return { warning: `Order ini butuh ${need} slot, tapi sisa slot ${order.day} tinggal ${left}. Tetap simpan?` };
+      }
+      return {};
+    }
+
+    // --- Master Kategori ---
+    function renderCategoryOptions(selected) {
+      const sel = document.getElementById('rateFieldSize');
+      const value = selected || sel.value;
+      sel.innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('');
+      if (state.categories.some((c) => c.name === value)) sel.value = value;
+    }
+
+    function categoryBadge(name) {
+      const cat = state.categories.find((c) => c.name === name);
+      const color = !cat || Number(cat.slot) <= 1 ? 'bg-[#cde6f5] text-[#084669]' : Number(cat.slot) === 2 ? 'bg-[#084669] text-white' : 'bg-[#dcf02f] text-[#062338]';
+      return `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold shrink-0 ${color}">${escapeHtml(name || 'Kecil')}</span>`;
+    }
+
+    function renderCategoriesList() {
+      document.getElementById('categoriesList').innerHTML = state.categories.map((c) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
+          <div class="min-w-0">
+            <div class="flex">${categoryBadge(c.name)}</div>
+            <div class="text-[12px] font-semibold theme-text mt-1">${Number(c.slot) || 1} slot / barang · ${Number(c.max) ? 'maks. ' + Number(c.max) + ' barang / hari' : 'tanpa batas'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-cat-action="edit" data-id="${escapeHtml(c.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-semibold text-slate-600 hover:bg-slate-50">Edit</button>
+            <button type="button" data-cat-action="delete" data-id="${escapeHtml(c.id)}" class="px-2.5 py-1 rounded-lg border border-rose-200 text-[12px] font-semibold text-rose-600 hover:bg-rose-50">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resetCategoryForm() {
+      ['catFieldId', 'catFieldName', 'catFieldSlot', 'catFieldMax'].forEach((id) => { document.getElementById(id).value = ''; });
+      document.getElementById('btnSaveCategory').textContent = '+ Tambah Kategori';
+      document.getElementById('btnCancelCategoryEdit').classList.add('hidden');
+    }
+
+    function refreshCategoryViews(selected) {
+      renderCategoryOptions(selected);
+      renderCategoriesList();
+      renderRatesList();
+      renderPresetRates();
+      renderSlotCard();
+    }
+
     function getDaySlotStats(day) {
       const cap = Math.max(0, Number(state.slots?.[day]) || 0);
-      const used = state.orders.filter((o) => o.day === day && o.status !== 'picked_up').length;
+      const used = state.orders
+        .filter((o) => o.day === day && o.status !== 'picked_up')
+        .reduce((sum, o) => sum + getOrderSlots(o), 0);
       const remaining = Math.max(0, cap - used);
       return { cap, used, remaining };
     }
@@ -1166,6 +1539,8 @@
     }
 
     function openSlotsModal() {
+      resetCategoryForm();
+      renderCategoriesList();
       document.getElementById('slotInput26').value = state.slots['26 Des'] ?? 20;
       document.getElementById('slotInput27').value = state.slots['27 Des'] ?? 20;
       document.getElementById('slotInput29').value = state.slots['29 Des'] ?? 20;
@@ -1235,11 +1610,7 @@
     function getConcertBounds(day) {
       const cfg = state.schedules[day] || DEFAULT_SCHEDULE['26 Des'];
       const dateStr = cfg.dateIso || '2026-12-26';
-      const activeDay = state.dayFilter !== 'all' ? state.dayFilter : '26 Des';
-      const displayedEnd = document.getElementById('timerEndDisplay')?.textContent?.trim();
-      const endTimeVal = (day === activeDay && displayedEnd && /^\d{2}:\d{2}$/.test(displayedEnd))
-        ? displayedEnd
-        : (cfg.end || '22:00');
+      const endTimeVal = cfg.end || '22:00';
       const startDt = new Date(`${dateStr}T${cfg.start || '19:00'}:00`);
       const endDt = new Date(`${dateStr}T${endTimeVal}:00`);
       if (endDt <= startDt) endDt.setDate(endDt.getDate() + 1);
@@ -1249,7 +1620,8 @@
 
     function isOrderLate(order) {
       if (!order) return false;
-      if (order.lateExempt) return false;
+      // Field lama `lateExempt` sengaja diabaikan: dulu ikut terisi setiap kali order diedit
+      if (order.lateWaived) return false;
       if (order.latePickup) return true;
       const { deadlineDt } = getConcertBounds(order.day);
       const now = new Date();
@@ -1280,6 +1652,8 @@
       const deadlineStr = `${String(deadlineDt.getHours()).padStart(2, '0')}:${String(deadlineDt.getMinutes()).padStart(2, '0')}`;
       document.getElementById('concertScheduleInfo').textContent =
         `Start: ${cfg.start} · Selesai: ${cfg.end} · Batas ambil: ${deadlineStr} (Telat +Rp15.000)`;
+
+      renderScheduleTestBar();
 
       const badge = document.getElementById('concertStatusBadge');
       const labelEl = document.getElementById('timerCountdownLabel');
@@ -1325,6 +1699,55 @@
       }
     }
 
+    // Hari yang tanggalnya sedang digeser untuk tes
+    function getTestDays() {
+      return Object.keys(DEFAULT_SCHEDULE).filter((d) =>
+        state.schedules[d] && state.schedules[d].dateIso !== DEFAULT_SCHEDULE[d].dateIso);
+    }
+
+    function renderScheduleTestBar() {
+      const days = getTestDays();
+      const bar = document.getElementById('scheduleTestBar');
+      bar.classList.toggle('hidden', !days.length);
+      bar.textContent = days.length ? `🧪 MODE TES: ${days.join(', ')} · Reset lewat Atur Jam sebelum dipakai beneran` : '';
+    }
+
+    function buildTestSchedule(mode) {
+      const now = new Date();
+      const ago = (min) => new Date(now.getTime() - min * 60000);
+      const [start, end] = {
+        live: [ago(0), ago(-60)],
+        pickup: [ago(180), ago(1)],
+        late: [ago(240), ago(59)]
+      }[mode];
+      const pad = (n) => String(n).padStart(2, '0');
+      const hm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return {
+        dateIso: `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())}`,
+        start: hm(start),
+        end: hm(end)
+      };
+    }
+
+    function applySchedule(day, schedule, msg) {
+      state.schedules[day] = schedule;
+      saveSchedules();
+      syncSettingsToCloud();
+      closeScheduleModal();
+      renderAll();
+      showToast(msg);
+    }
+
+    // Kartu order & total ikut diperbarui begitu ada yang baru jadi telat
+    let lastLateKey = '';
+    function refreshWhenLateChanges() {
+      const key = state.orders.filter((o) => isOrderLate(o)).map((o) => o.id).join();
+      if (key === lastLateKey) return;
+      lastLateKey = key;
+      renderKpis();
+      renderOrders();
+    }
+
     function openScheduleModal() {
       const targetDay = state.dayFilter !== 'all' ? state.dayFilter : '26 Des';
       const cfg = state.schedules[targetDay] || DEFAULT_SCHEDULE['26 Des'];
@@ -1349,6 +1772,7 @@
         const qty = Math.max(0, Number(state.selectedItemsQty[r.id]) || 0);
         sum += qty * (Number(r.price) || 0);
       });
+      state.orphanItems.forEach((it) => { sum += (Number(it.qty) || 0) * (Number(it.price) || 0); });
       if (sum > 0) {
         document.getElementById('fieldTotal').value = sum;
       }
@@ -1362,10 +1786,7 @@
       }
       container.innerHTML = state.rates.map((r) => {
         const qty = Math.max(0, Number(state.selectedItemsQty[r.id]) || 0);
-        const isLarge = r.size === 'Besar';
-        const sizeBadge = isLarge
-          ? '<span class="px-1.5 py-0.5 rounded bg-[#084669] text-white text-[11px] font-bold">Besar</span>'
-          : '<span class="px-1.5 py-0.5 rounded bg-[#cde6f5] text-[#084669] text-[11px] font-bold">Kecil</span>';
+        const sizeBadge = categoryBadge(r.size);
         return `
           <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl border ${qty > 0 ? 'border-[#0b5a86] bg-[#e2f1fa]' : 'border-slate-200 bg-white'}">
             <div class="min-w-0 flex-1">
@@ -1395,7 +1816,7 @@
         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded text-[11px] font-bold ${r.size === 'Besar' ? 'bg-[#084669] text-white' : 'bg-[#cde6f5] text-[#084669]'}">${escapeHtml(r.size || 'Kecil')}</span>
+              ${categoryBadge(r.size)}
               <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.name)}</span>
             </div>
             <div class="text-[12px] font-semibold theme-text mt-0.5">${formatRp(r.price)}</div>
@@ -1410,7 +1831,7 @@
 
     function resetRateForm() {
       document.getElementById('rateFieldId').value = '';
-      document.getElementById('rateFieldSize').value = 'Kecil';
+      renderCategoryOptions(state.categories[0].name);
       document.getElementById('rateFieldName').value = '';
       document.getElementById('rateFieldPrice').value = '';
       document.getElementById('btnSaveRate').textContent = '+ Tambah Item Tarif';
@@ -1588,11 +2009,11 @@
       const trolleysWrap = document.getElementById('kpiTrolleysWrap');
       if (trolleysWrap) {
         trolleysWrap.innerHTML = state.trolleys.map((t) => {
-          const count = scoped.filter((o) => o.status === 'stored' && o.trolley === t.name).length;
+          const count = scoped.filter((o) => o.status === 'stored' && o.trolley === t.name).reduce((sum, o) => sum + getOrderItemCount(o), 0);
           return `
             <div class="px-2.5 py-1.5 rounded-lg theme-bg-soft border theme-border flex items-baseline gap-1.5">
               <span class="text-xs font-bold text-slate-700">${escapeHtml(t.name)}:</span>
-              <span class="text-sm font-extrabold theme-text">${count} tas</span>
+              <span class="text-sm font-extrabold theme-text">${count} barang</span>
             </div>
           `;
         }).join('');
@@ -1684,7 +2105,7 @@
 
         const itemsPills = Array.isArray(o.itemsBreakdown) && o.itemsBreakdown.length
           ? `<div class="flex items-center gap-1 flex-wrap mt-1">${o.itemsBreakdown.map((it) =>
-              `<span class="px-1.5 py-0.5 rounded theme-bg-soft theme-text text-[11px] font-bold">${it.qty}x ${escapeHtml(it.name)}</span>`
+              `<span class="px-1.5 py-0.5 rounded theme-bg-soft theme-text text-[11px] font-bold">${Number(it.qty) || 0}x ${escapeHtml(it.name)}</span>`
             ).join('')}</div>`
           : '';
 
@@ -1703,7 +2124,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${o.finePhoto ? `<button type="button" data-action="view-fine-photo" data-id="${escapeHtml(o.id)}" aria-label="Lihat bukti payment denda"><img src="${o.finePhoto}" alt="Bukti denda ${escapeHtml(o.tag)}" class="w-11 h-11 rounded-lg object-cover border border-amber-300" /></button>` : ''}
+              ${o.finePhoto ? `<button type="button" data-action="view-fine-photo" data-id="${escapeHtml(o.id)}" aria-label="Lihat bukti payment denda"><img src="${escapeHtml(o.finePhoto)}" alt="Bukti denda ${escapeHtml(o.tag)}" class="w-11 h-11 rounded-lg object-cover border border-amber-300" /></button>` : ''}
               <button type="button" data-action="late-fine" data-id="${escapeHtml(o.id)}" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-[12px] font-bold hover:bg-amber-700 transition">
                 Payment
               </button>
@@ -1732,7 +2153,7 @@
                 <div class="font-medium">${escapeHtml(o.item)}</div>
                 ${itemsPills}
               </div>
-              ${o.photo ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${o.photo}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border theme-border group-hover:opacity-90" /></button>` : ''}
+              ${o.photo ? `<button type="button" data-action="view-photo" data-id="${escapeHtml(o.id)}" class="shrink-0 group relative" aria-label="Lihat foto barang"><img src="${escapeHtml(o.photo)}" alt="Foto ${escapeHtml(o.tag)}" class="w-12 h-12 rounded-lg object-cover border theme-border group-hover:opacity-90" /></button>` : ''}
             </div>
 
             ${lateBanner}
@@ -1813,7 +2234,11 @@
         order.itemsBreakdown.forEach((it) => {
           if (it && it.id) state.selectedItemsQty[it.id] = Number(it.qty) || 0;
         });
+      } else if (!order && state.rates.length) {
+        state.selectedItemsQty[state.rates[0].id] = 1;
       }
+      // Barang yang tarifnya sudah dihapus dari master tetap dipertahankan di order ini
+      state.orphanItems = order ? getOrderItems(order).filter((it) => !state.rates.some((x) => x.id === it.id)) : [];
       const defaultTotal = state.rates.length ? state.rates[0].price : 15000;
       document.getElementById('fieldTotal').value = order ? order.total : defaultTotal;
       document.getElementById('fieldPaid').value = order ? order.paid : Math.round(defaultTotal / 2);
@@ -1823,6 +2248,7 @@
       renderOrderPhotoPreview();
 
       const hasLate = Boolean(order && isOrderLate(order));
+      state.editOpenedLate = hasLate;
       document.getElementById('fieldLatePickup').checked = hasLate;
       document.getElementById('fieldLateFineAmount').value = hasLate ? (Number(order.lateFineAmount) || LATE_FINE_FEE) : LATE_FINE_FEE;
       document.getElementById('fieldLateFinePaid').value = hasLate ? (Number(order.lateFinePaid) || 0) : 0;
@@ -2020,9 +2446,15 @@
           size: r.size || 'Kecil',
           name: r.name,
           price: Number(r.price) || 0,
+          slot: Number(getItemCategory(r)?.slot) || 1,
           qty: Math.max(0, Number(state.selectedItemsQty[r.id]) || 0)
         }))
-        .filter((x) => x.qty > 0);
+        .filter((x) => x.qty > 0)
+        .concat(state.orphanItems);
+      if (!itemsBreakdown.length && state.rates.length) {
+        showToast('Pilih jumlah barang dulu');
+        return;
+      }
 
       const existing = id ? state.orders.find((o) => o.id === id) : null;
       const payload = {
@@ -2037,7 +2469,8 @@
         total,
         paid,
         latePickup,
-        lateExempt: !latePickup && existing ? true : false,
+        // Bebas denda hanya kalau order memang sudah telat saat form dibuka lalu centangnya dilepas
+        lateWaived: Boolean(existing && !latePickup && (existing.lateWaived || state.editOpenedLate)),
         lateFineAmount,
         lateFinePaid,
         finePhoto: latePickup ? (state.draftFinePhoto || '') : '',
@@ -2049,6 +2482,20 @@
         pickedAtIso: status === 'picked_up' ? new Date().toISOString() : ''
       };
 
+      const quota = checkQuota(payload, existing);
+      if (quota.blocked) {
+        showToast(quota.blocked);
+        return;
+      }
+      if (quota.warning) {
+        openConfirm('Slot Tidak Cukup', quota.warning, 'Tetap Simpan', () => commitOrder(payload, id));
+        return;
+      }
+      commitOrder(payload, id);
+    });
+
+    function commitOrder(payload, id) {
+      const existing = id ? state.orders.find((o) => o.id === id) : null;
       if (id && existing) {
         payload.createdAt = existing.createdAt || payload.createdAt;
         if (existing.storedAt) payload.storedAt = existing.storedAt;
@@ -2071,7 +2518,7 @@
       syncOrderToCloud(payload);
       closeOrderModal();
       renderAll();
-    });
+    }
 
     // Quick Late Fine Modal handlers
     document.getElementById('btnCloseLateFineModal').addEventListener('click', closeLateFineModal);
@@ -2107,7 +2554,7 @@
       const order = state.orders.find((o) => o.id === id);
       if (!order) return closeLateFineModal();
       order.latePickup = false;
-      order.lateExempt = true;
+      order.lateWaived = true;
       order.lateFineAmount = 0;
       order.lateFinePaid = 0;
       order.finePhoto = '';
@@ -2124,7 +2571,7 @@
       const order = state.orders.find((o) => o.id === id);
       if (!order) return;
       order.latePickup = true;
-      order.lateExempt = false;
+      order.lateWaived = false;
       order.lateFineAmount = Math.max(0, parseInt(document.getElementById('lfFineAmount').value, 10) || 0);
       order.lateFinePaid = Math.max(0, parseInt(document.getElementById('lfFinePaid').value, 10) || 0);
       order.finePhoto = state.lfDraftPhoto || '';
@@ -2264,14 +2711,16 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result));
-          if (Array.isArray(parsed)) {
-            state.orders = parsed;
-            saveOrders();
-            replaceAllOrdersInCloud(state.orders);
-            renderAll();
-            showToast('Data JSON berhasil dimuat & disinkronkan');
-            document.getElementById('backupModal').classList.add('hidden');
-            document.getElementById('backupModal').classList.remove('flex');
+          if (Array.isArray(parsed) && parsed.every((o) => o && typeof o === 'object' && typeof o.id === 'string' && o.id)) {
+            openConfirm('Import Data JSON', `${state.orders.length} order yang ada sekarang akan diganti dengan ${parsed.length} order dari file, di HP ini & Firebase. Lanjut?`, 'Ya, Ganti', () => {
+              state.orders = parsed;
+              saveOrders();
+              showToast('Data JSON berhasil dimuat');
+              replaceAllOrdersInCloud(state.orders);
+              renderAll();
+              document.getElementById('backupModal').classList.add('hidden');
+              document.getElementById('backupModal').classList.remove('flex');
+            });
           } else {
             showToast('Format JSON tidak valid');
           }
@@ -2280,14 +2729,17 @@
         }
       };
       reader.readAsText(file);
+      e.target.value = '';
     });
 
     document.getElementById('btnResetSample').addEventListener('click', () => {
-      state.orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
-      saveOrders();
-      replaceAllOrdersInCloud(state.orders);
-      renderAll();
-      showToast('Contoh data dimuat ulang');
+      openConfirm('Muat Contoh Data', `${state.orders.length} order yang ada sekarang akan DIHAPUS dari HP ini & Firebase, lalu diganti data contoh. Lanjut?`, 'Ya, Ganti', () => {
+        state.orders = JSON.parse(JSON.stringify(SAMPLE_ORDERS));
+        saveOrders();
+        showToast('Contoh data dimuat ulang');
+        replaceAllOrdersInCloud(state.orders);
+        renderAll();
+      });
     });
 
     document.getElementById('btnClearAll').addEventListener('click', () => {
@@ -2302,6 +2754,34 @@
       });
     });
 
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      const errEl = document.getElementById('loginError');
+      const passEl = document.getElementById('loginPassword');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      try {
+        await firebase.auth().signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(), passEl.value);
+        passEl.value = '';
+      } catch (err) {
+        errEl.textContent = loginErrorText(err && err.code);
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      const waiting = Object.keys(pendingSync).length;
+      const desc = waiting
+        ? `Ada ${waiting} perubahan yang BELUM terkirim ke Firebase dan akan HILANG kalau logout sekarang. Tetap logout?`
+        : 'Salinan data titipan di HP ini akan dihapus. Data di Firebase tetap aman.';
+      openConfirm('Logout', desc, 'Ya, Logout', logout);
+    });
+
     document.getElementById('btnOpenRates').addEventListener('click', openRatesModal);
     document.getElementById('btnManageRatesFromOrder').addEventListener('click', openRatesModal);
     document.getElementById('btnCloseRates').addEventListener('click', closeRatesModal);
@@ -2310,7 +2790,8 @@
     document.getElementById('rateForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('rateFieldId').value;
-      const size = document.getElementById('rateFieldSize').value || 'Kecil';
+      const size = document.getElementById('rateFieldSize').value;
+      if (!size) return;
       const name = document.getElementById('rateFieldName').value.trim();
       const price = Math.max(0, parseInt(document.getElementById('rateFieldPrice').value, 10) || 0);
       if (!name) return;
@@ -2330,6 +2811,7 @@
       resetRateForm();
       renderRatesList();
       renderPresetRates();
+      renderSlotCard();
     });
 
     document.getElementById('ratesList').addEventListener('click', (e) => {
@@ -2342,7 +2824,7 @@
 
       if (action === 'edit') {
         document.getElementById('rateFieldId').value = rate.id;
-        document.getElementById('rateFieldSize').value = rate.size || 'Kecil';
+        renderCategoryOptions(rate.size || 'Kecil');
         document.getElementById('rateFieldName').value = rate.name;
         document.getElementById('rateFieldPrice').value = rate.price;
         document.getElementById('btnSaveRate').textContent = 'Simpan Perubahan';
@@ -2443,12 +2925,20 @@
       const start = document.getElementById('schedStartInput').value || '19:00';
       const end = document.getElementById('schedEndInput').value || '22:00';
       const base = DEFAULT_SCHEDULE[day] || DEFAULT_SCHEDULE['26 Des'];
-      state.schedules[day] = { ...base, start, end };
-      saveSchedules();
-      syncSettingsToCloud();
-      closeScheduleModal();
-      renderAll();
-      showToast(`Jam konser ${day} (${start} - ${end}) disimpan`);
+      applySchedule(day, { ...base, start, end }, `Jam konser ${day} (${start} - ${end}) disimpan`);
+    });
+
+    document.getElementById('btnResetSchedule').addEventListener('click', () => {
+      const day = document.getElementById('schedDaySelect').value;
+      applySchedule(day, { ...DEFAULT_SCHEDULE[day] }, `Jadwal ${day} kembali ke jadwal asli`);
+    });
+
+    document.getElementById('scheduleForm').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-sched-test]');
+      if (!btn) return;
+      const day = document.getElementById('schedDaySelect').value;
+      state.dayFilter = day;
+      applySchedule(day, buildTestSchedule(btn.dataset.schedTest), `Mode tes ${day} aktif`);
     });
 
     document.getElementById('btnResetRates').addEventListener('click', () => {
@@ -2553,6 +3043,70 @@
     });
 
     document.getElementById('btnOpenSlots').addEventListener('click', openSlotsModal);
+    document.getElementById('btnManageCategories').addEventListener('click', openSlotsModal);
+    document.getElementById('btnCancelCategoryEdit').addEventListener('click', resetCategoryForm);
+
+    document.getElementById('categoryForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('catFieldId').value;
+      const name = document.getElementById('catFieldName').value.trim();
+      const slot = Math.max(1, parseInt(document.getElementById('catFieldSlot').value, 10) || 1);
+      const max = Math.max(0, parseInt(document.getElementById('catFieldMax').value, 10) || 0);
+      if (!name) return;
+      if (state.categories.some((c) => c.id !== id && c.name.toLowerCase() === name.toLowerCase())) {
+        showToast(`Kategori "${name}" sudah ada`);
+        return;
+      }
+      const old = state.categories.find((c) => c.id === id);
+      if (old) {
+        // Tarif menyimpan nama kategori, jadi ikut diganti
+        state.rates = state.rates.map((x) => ((x.size || 'Kecil') === old.name ? { ...x, size: name } : x));
+        saveRates();
+        state.categories = state.categories.map((c) => (c.id === id ? { id, name, slot, max } : c));
+        showToast('Kategori diperbarui');
+      } else {
+        state.categories = [...state.categories, { id: 'cat-' + Date.now(), name, slot, max }];
+        showToast(`Kategori ${name} ditambahkan`);
+      }
+      saveCategories();
+      syncSettingsToCloud();
+      resetCategoryForm();
+      refreshCategoryViews(old && document.getElementById('rateFieldSize').value === old.name ? name : undefined);
+    });
+
+    document.getElementById('categoriesList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cat-action]');
+      if (!btn) return;
+      const cat = state.categories.find((c) => c.id === btn.dataset.id);
+      if (!cat) return;
+      if (btn.dataset.catAction === 'edit') {
+        document.getElementById('catFieldId').value = cat.id;
+        document.getElementById('catFieldName').value = cat.name;
+        document.getElementById('catFieldSlot').value = Number(cat.slot) || 1;
+        document.getElementById('catFieldMax').value = Number(cat.max) || '';
+        document.getElementById('btnSaveCategory').textContent = 'Simpan Perubahan';
+        document.getElementById('btnCancelCategoryEdit').classList.remove('hidden');
+        document.getElementById('catFieldName').focus();
+        return;
+      }
+      const usedBy = state.rates.filter((x) => (x.size || 'Kecil') === cat.name).length;
+      if (usedBy) {
+        showToast(`${cat.name} masih dipakai ${usedBy} tarif, pindahkan dulu di Master Tarif`);
+        return;
+      }
+      if (state.categories.length <= 1) {
+        showToast('Minimal harus ada 1 kategori');
+        return;
+      }
+      openConfirm('Hapus Kategori', `Hapus kategori "${cat.name}"?`, 'Ya, Hapus', () => {
+        state.categories = state.categories.filter((c) => c.id !== cat.id);
+        saveCategories();
+        syncSettingsToCloud();
+        resetCategoryForm();
+        refreshCategoryViews();
+        showToast('Kategori dihapus');
+      });
+    });
     document.getElementById('btnCloseSlots').addEventListener('click', closeSlotsModal);
     document.getElementById('btnCancelSlots').addEventListener('click', closeSlotsModal);
     document.getElementById('slotsForm').addEventListener('submit', (e) => {
@@ -2569,17 +3123,21 @@
     });
 
     window.addEventListener('load', () => {
-      loadOrders();
       loadSlots();
+      loadCategories();
       loadRates();
       loadTrolleys();
       loadSchedules();
       renderTrolleySelectOptions();
+      renderCategoryOptions();
       renderPresetRates();
       renderAll();
-      initFirebaseSync();
+      initAuth();
+      window.addEventListener('online', refreshSyncBadge);
+      window.addEventListener('offline', refreshSyncBadge);
       setInterval(() => {
         renderConcertTimer();
+        refreshWhenLateChanges();
       }, 1000);
     });
   </script>
