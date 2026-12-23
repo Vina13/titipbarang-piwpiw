@@ -42,6 +42,7 @@
     .ket { margin: 0 0 12px; color: var(--abu); font-size: 15px; }
     .kategori { display: flex; justify-content: space-between; margin: 14px 0 2px; padding: 7px 10px; background: var(--muda); border-radius: 8px; font-weight: 800; }
     .barang { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e2eff7; }
+    .harga { display: block; color: var(--abu); font-size: 14px; font-weight: 600; }
     .barang b { width: 24px; text-align: center; }
     .qty { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .qty button { width: 42px; height: 42px; font-family: inherit; font-size: 22px; font-weight: 800; line-height: 1; padding: 0; border-radius: 10px; border: 1px solid #9dbfd3; background: #fff; color: var(--ink); cursor: pointer; }
@@ -106,7 +107,7 @@
       <section>
         <h2>Barang yang dititip</h2>
         <p class="ket">Belum pasti? Isi perkiraannya dulu. Total akhir dihitung dari barang yang kamu bawa di hari H.</p>
-        <div id="barang"></div>
+        <div id="barang"><p class="ket">Memuat daftar barang...</p></div>
         <label class="teks" style="margin-top:16px">Ciri-ciri barang
           <textarea id="detail" rows="2" maxlength="200" placeholder="cth: ransel hitam Eiger, payung biru"></textarea>
         </label>
@@ -183,24 +184,34 @@
       { id: '29 Des', ke: 'Day 3', nama: 'Selasa', tanggal: '2026-12-29' }
     ];
 
-    // Harus sama dengan DEFAULT_RATES di index.html (id, nama, dan harga)
-    const TARIF = [
-      { nama: 'Barang kecil', harga: 15000, isi: [
-        ['std-kecil-1', 'Pouch (makeup, kabel)'], ['std-kecil-2', 'Totebag ukuran A4'], ['std-kecil-3', 'Tripod kecil / tongsis'],
-        ['std-kecil-4', 'Payung lipat'], ['std-kecil-5', 'Tumbler / botol minum kosong'], ['std-kecil-6', 'Kantong merch kecil (photocard, freebies)'],
-        ['std-kecil-7', 'Tas / case lightstick'], ['std-kecil-8', 'Kipas portable'], ['std-kecil-9', 'Parfum']
-      ] },
-      { nama: 'Barang besar', harga: 30000, isi: [
-        ['std-besar-1', 'Ransel / backpack'], ['std-besar-2', 'Jaket, hoodie, sweater'], ['std-besar-3', 'Tas selempang lebih besar dari A4'],
-        ['std-besar-4', 'Totebag besar / shopping bag merch'], ['std-besar-5', 'Sepatu']
-      ] },
-      { nama: 'Koper', harga: 45000, isi: [['std-koper-1', 'Koper kabin 18–24 inci']] }
+    // Cadangan kalau tarif dari Firebase gagal dimuat. Daftar aslinya ikut Master Tarif di aplikasi admin.
+    const TARIF_CADANGAN = [
+      { id: 'std-kecil-1', size: 'Kecil', name: 'Pouch (makeup, kabel)', price: 15000 },
+      { id: 'std-kecil-2', size: 'Kecil', name: 'Totebag ukuran A4', price: 15000 },
+      { id: 'std-kecil-3', size: 'Kecil', name: 'Tripod kecil / tongsis', price: 15000 },
+      { id: 'std-kecil-4', size: 'Kecil', name: 'Payung lipat', price: 15000 },
+      { id: 'std-kecil-5', size: 'Kecil', name: 'Tumbler / botol minum kosong', price: 15000 },
+      { id: 'std-kecil-6', size: 'Kecil', name: 'Kantong merch kecil (photocard, freebies)', price: 15000 },
+      { id: 'std-kecil-7', size: 'Kecil', name: 'Tas / case lightstick', price: 15000 },
+      { id: 'std-kecil-8', size: 'Kecil', name: 'Kipas portable', price: 15000 },
+      { id: 'std-kecil-9', size: 'Kecil', name: 'Parfum', price: 15000 },
+      { id: 'std-besar-1', size: 'Besar', name: 'Ransel / backpack', price: 30000 },
+      { id: 'std-besar-2', size: 'Besar', name: 'Jaket, hoodie, sweater', price: 30000 },
+      { id: 'std-besar-3', size: 'Besar', name: 'Tas selempang lebih besar dari A4', price: 30000 },
+      { id: 'std-besar-4', size: 'Besar', name: 'Totebag besar / shopping bag merch', price: 30000 },
+      { id: 'std-besar-5', size: 'Besar', name: 'Sepatu', price: 30000 },
+      { id: 'std-koper-1', size: 'Koper', name: 'Koper kabin 18–24 inci', price: 45000 }
     ];
+    const NAMA_KATEGORI = { Kecil: 'Barang kecil', Besar: 'Barang besar' };
+    let tarif = [];
     const MAX_QTY = 10;
     const DP = 10000;
 
     // Bukti bayar disimpan di Firestore. Rules-nya: umum hanya boleh menambah, cuma admin yang bisa membaca.
-    const BUKTI_URL = 'https://firestore.googleapis.com/v1/projects/my-dream-wedding-51c4e/databases/(default)/documents/titipbarang_piwpiw_bukti';
+    const FIRESTORE_URL = 'https://firestore.googleapis.com/v1/projects/my-dream-wedding-51c4e/databases/(default)/documents';
+    const BUKTI_URL = FIRESTORE_URL + '/titipbarang_piwpiw_bukti';
+    // Salinan tarif untuk umum, ditulis otomatis oleh aplikasi admin
+    const TARIF_URL = FIRESTORE_URL + '/titipbarang_piwpiw/form_booking';
     const API_KEY = 'AIzaSyA7DuqvZLpeZXMXd2-34mWqBD8B-_30jXE';
     const MAX_BUKTI_CHARS = 130000;
 
@@ -217,18 +228,51 @@
       <label><input type="radio" name="hari" value="${h.id}" ${h.tanggal < hariIni ? 'disabled' : ''} />
       <span>${h.id}<small>${h.tanggal < hariIni ? 'Sudah lewat' : h.nama}</small></span></label>`).join('');
 
-    $('barang').innerHTML = TARIF.map((k) => `
-      <div class="kategori"><span>${k.nama}</span><span>${rp(k.harga)} / barang</span></div>
-      ${k.isi.map(([id, nama]) => `
-        <div class="barang"><span>${nama}</span>
-          <span class="qty">
-            <button type="button" data-id="${id}" data-ubah="-1" aria-label="Kurangi ${nama}">−</button>
-            <b data-qty="${id}" aria-live="polite">0</b>
-            <button type="button" data-id="${id}" data-ubah="1" aria-label="Tambah ${nama}">+</button>
-          </span>
-        </div>`).join('')}`).join('');
+    const aman = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
-    const pilihan = () => TARIF.flatMap((k) => k.isi.map(([id, nama]) => ({ id, nama, harga: k.harga, qty: qty[id] || 0 }))).filter((x) => x.qty);
+    function tampilkanBarang() {
+      const kategori = [...new Set(tarif.map((x) => x.size))];
+      $('barang').innerHTML = kategori.map((k) => {
+        const isi = tarif.filter((x) => x.size === k);
+        const samaHarga = isi.every((x) => x.price === isi[0].price);
+        return `
+          <div class="kategori"><span>${aman(NAMA_KATEGORI[k] || k)}</span>${samaHarga ? `<span>${rp(isi[0].price)} / barang</span>` : ''}</div>
+          ${isi.map((x) => `
+            <div class="barang"><span>${aman(x.name)}${samaHarga ? '' : `<small class="harga">${rp(x.price)}</small>`}</span>
+              <span class="qty">
+                <button type="button" data-id="${aman(x.id)}" data-ubah="-1" aria-label="Kurangi ${aman(x.name)}">−</button>
+                <b data-qty="${aman(x.id)}" aria-live="polite">${qty[x.id] || 0}</b>
+                <button type="button" data-id="${aman(x.id)}" data-ubah="1" aria-label="Tambah ${aman(x.name)}">+</button>
+              </span>
+            </div>`).join('')}`;
+      }).join('');
+    }
+
+    async function muatTarif() {
+      const batas = new AbortController();
+      const timer = setTimeout(() => batas.abort(), 8000);
+      try {
+        const res = await fetch(`${TARIF_URL}?key=${API_KEY}`, { signal: batas.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = JSON.parse((await res.json()).fields.json.stringValue);
+        const urutan = data.categories || [];
+        const posisi = (k) => (urutan.includes(k) ? urutan.indexOf(k) : urutan.length);
+        const daftar = data.rates
+          .filter((x) => x && x.id && x.name && Number(x.price) >= 0)
+          .map((x) => ({ id: String(x.id), size: String(x.size || 'Kecil'), name: String(x.name), price: Number(x.price) }))
+          .sort((a, b) => posisi(a.size) - posisi(b.size));
+        if (!daftar.length) throw new Error('Tarif kosong');
+        tarif = daftar;
+      } catch (err) {
+        console.error('Tarif gagal dimuat, pakai daftar cadangan', err);
+        tarif = TARIF_CADANGAN;
+      } finally {
+        clearTimeout(timer);
+      }
+      tampilkanBarang();
+    }
+
+    const pilihan = () => tarif.map((x) => ({ id: x.id, nama: x.name, harga: x.price, qty: qty[x.id] || 0 })).filter((x) => x.qty);
     const hitungTotal = () => pilihan().reduce((sum, x) => sum + x.harga * x.qty, 0);
 
     $('barang').addEventListener('click', (e) => {
@@ -236,7 +280,7 @@
       if (!btn) return;
       const id = btn.dataset.id;
       qty[id] = Math.min(MAX_QTY, Math.max(0, (qty[id] || 0) + Number(btn.dataset.ubah)));
-      document.querySelector(`[data-qty="${id}"]`).textContent = qty[id];
+      btn.parentElement.querySelector('[data-qty]').textContent = qty[id];
       $('total').textContent = rp(hitungTotal());
       tampilkanBayar();
     });
@@ -385,6 +429,7 @@
       if (!hari) return gagal('Pilih hari konsernya dulu.', document.querySelector('[name=hari]:not(:disabled)'));
       if (!nama) return gagal('Isi nama kamu dulu.', $('nama'));
       if (!/^08\d{8,11}$/.test(wa)) return gagal('Nomor WhatsApp belum benar. Contoh: 081234567890.', $('wa'));
+      if (!tarif.length) return gagal('Daftar barang masih dimuat, tunggu sebentar.', $('barang'));
       if (!barang.length && !detail) return gagal('Pilih barangnya, atau tulis ciri-cirinya.', $('detail'));
       if (!$('setuju').checked) return gagal('Centang persetujuannya dulu.', $('setuju'));
       if (!bukti.status) return gagal(`Bayar ${rp(nominalBayar())}, lalu upload buktinya dulu.`, $('buktiPilih'));
@@ -407,7 +452,7 @@
         `WhatsApp: ${wa}`,
         `Hari: ${hari.nama}, ${hari.id} 2026 (${hari.ke})`,
         'Barang:',
-        ...(barang.length ? barang.map((x) => `- ${x.qty}x ${x.nama.replace('–', '-')}`) : ['- Belum pasti']),
+        ...(barang.length ? barang.map((x) => `- ${x.qty}x ${x.nama.replace(/–/g, '-').replace(/[\u{10000}-\u{10FFFF}]/gu, '').trim()}`) : ['- Belum pasti']),
         ...(detail ? [`Ciri-ciri: ${detail}`] : []),
         ...(barang.length ? [`Perkiraan total: ${rp(hitungTotal())}`] : []),
         bayarLunas()
@@ -451,6 +496,8 @@
         $('salinInfo').textContent = 'Tidak bisa menyalin di browser ini. Coba "Buka WhatsApp lagi".';
       }
     });
+
+    muatTarif();
 
     if (!ADMIN_WA) {
       $('kirim').disabled = true;
