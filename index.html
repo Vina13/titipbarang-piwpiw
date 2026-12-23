@@ -1236,7 +1236,7 @@
           proofId: /^[a-z0-9]{20,40}$/.test(d.p) ? d.p : '',
           paid: Number.isInteger(d.a) && d.a >= 0 && d.a <= 10000000 ? d.a : DP_AMOUNT,
           items: (Array.isArray(d.b) ? d.b : []).slice(0, 50)
-            .map((x) => ({ id: String(x?.[0] || ''), qty: Math.min(10, Math.max(0, Math.floor(Number(x?.[1])) || 0)) }))
+            .map((x) => ({ id: text(x?.[0], 60), qty: Math.min(10, Math.max(0, Math.floor(Number(x?.[1])) || 0)) }))
             .filter((x) => x.qty)
         };
         if (!booking.id || !booking.day || !booking.name) throw new Error('Data kurang');
@@ -1267,7 +1267,7 @@
         const std = DEFAULT_RATES.find((x) => x.id === it.id);
         const rate = state.rates.find((x) => x.id === it.id) || (std && state.rates.find((x) => x.name === std.name));
         if (rate) state.selectedItemsQty[rate.id] = it.qty;
-        else if (std) unknown.push(`${it.qty}x ${std.name}`);
+        else unknown.push(`${it.qty}x ${std ? std.name : 'barang yang sudah dihapus (lihat chat)'}`);
       });
       const picked = state.rates.filter((x) => state.selectedItemsQty[x.id] > 0).map((x) => `${state.selectedItemsQty[x.id]}x ${x.name}`);
       document.getElementById('fieldDay').value = b.day;
@@ -1410,6 +1410,29 @@
       location.reload();
     }
 
+    // Salinan tarif untuk booking.html. Dokumen settings sendiri tetap hanya untuk admin.
+    const FORM_DOC = 'form_booking';
+    let publishedForm = null;
+
+    async function publishFormRates(d) {
+      if (!Array.isArray(d.rates) || !d.rates.length) return;
+      const categories = (Array.isArray(d.categories) && d.categories.length ? d.categories : DEFAULT_CATEGORIES).map((c) => c.name);
+      const rates = d.rates.map((x) => ({ id: x.id, size: x.size || 'Kecil', name: x.name, price: Number(x.price) || 0 }));
+      const json = JSON.stringify({ categories, rates });
+      if (json === publishedForm) return;
+      const before = publishedForm;
+      publishedForm = json;
+      try {
+        const ref = db.collection(SETTINGS_COL).doc(FORM_DOC);
+        const current = await ref.get();
+        if (current.exists && current.data().json === json) return;
+        await ref.set({ json });
+      } catch (e) {
+        publishedForm = before;
+        console.error('Tarif form booking gagal diperbarui', e);
+      }
+    }
+
     function applySettings(doc) {
       if (!doc.exists) return;
       const d = doc.data() || {};
@@ -1489,6 +1512,8 @@
           (doc) => {
             applySettings(doc);
             if (!doc.metadata?.fromCache) {
+              // Hanya dari data yang sudah pasti ada di server
+              if (doc.exists && !doc.metadata?.hasPendingWrites) publishFormRates(doc.data() || {});
               settingsReady = true;
               openIncomingBooking();
             }
