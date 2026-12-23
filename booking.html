@@ -5,131 +5,200 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Booking Titip Barang · TitiFingtuls</title>
   <meta name="description" content="Booking penitipan barang konser BTS di GBK, 26 dan 29 Desember 2026." />
-  <meta name="theme-color" content="#0b5a86" />
+  <meta name="theme-color" content="#5b2a9d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet" />
   <style>
-    :root { --laut: #0b5a86; --laut-tua: #063a5b; --ink: #062338; --abu: #48657a; --garis: #a3cde4; --muda: #e2f1fa; --bola: #dcf02f; --merah: #be123c; }
+    :root { --ungu: #5b2a9d; --tinta: #1d0c38; --lilac: #d9b8ff; --latar: #f4eefc; --muda: #eadcfb; --garis: #cdb5f0; --abu: #5d4a78; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding-bottom: 120px; font: 500 16px/1.45 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; background: #e3f1f9; color: var(--ink); }
-    header { background: var(--laut); color: #fff; padding: 18px 16px 20px; border-bottom: 4px solid var(--bola); }
+    html { background: #d3bff0; }
+    body { margin: 0; font: 500 16px/1.45 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--latar); color: var(--tinta); }
     .isi { max-width: 560px; margin: 0 auto; }
-    header .isi { display: flex; align-items: center; gap: 12px; }
-    h1 { margin: 0; font: italic 800 32px/1 'Barlow Condensed', 'Barlow', sans-serif; }
-    header p { margin: 4px 0 0; color: #d3ebf8; font-size: 15px; }
-    main { padding: 16px; }
-    section, fieldset { margin: 0 0 14px; padding: 16px; background: #fff; border: 1px solid #c5dcea; border-radius: 16px; min-width: 0; }
-    legend { float: left; width: 100%; padding: 0; margin-bottom: 10px; }
+    header { background: linear-gradient(var(--ungu) calc(100% - 8px), var(--latar) 0); color: #fff; overflow: hidden; }
+    header .isi { position: relative; min-height: 172px; padding: 18px 16px 0; }
+    .merek { display: flex; align-items: center; gap: 10px; font: italic 800 25px/1 'Barlow Condensed', 'Barlow', sans-serif; }
+    h1 { margin: 18px 0 0; font: italic 800 34px/1 'Barlow Condensed', 'Barlow', sans-serif; }
+    h1 span { display: block; }
+    .untuk { margin-bottom: 8px; font: 800 19px/1.2 'Barlow', sans-serif; color: var(--lilac); }
+    .arirang { width: max-content; margin: 5px 0 7px 4px; padding: 3px 14px 5px 10px; background: var(--lilac); color: var(--tinta); font-size: 60px; line-height: .95; transform: skewX(-8deg); border-radius: 6px; box-shadow: 5px 5px 0 var(--tinta); }
+    .hiasan { position: absolute; top: 8px; right: 12px; width: 140px; height: 159px; pointer-events: none; }
+    .gunung { display: block; width: 100%; height: 44px; }
+    .kaki { height: 80px; margin-top: 10px; }
+    .dasar { height: 110px; background: #d3bff0; }
+    main { padding: 6px 16px 0; }
+    section, fieldset { margin: 0 0 26px; padding: 0; border: 0; min-width: 0; }
+    .kartu { padding: 16px; background: #fff; border: 2px solid var(--garis); border-radius: 16px; }
+    legend { float: left; width: 100%; padding: 0; margin-bottom: 12px; }
     legend + * { clear: both; }
-    h2, legend { font-size: 18px; font-weight: 800; }
-    h2 { margin: 0 0 10px; }
+    h2, legend { display: flex; align-items: center; gap: 10px; font: 800 21px/1.2 'Barlow', sans-serif; }
+    h2 { margin: 0 0 12px; }
+    .no { flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ungu); color: #fff; font-size: 17px; }
     label.teks { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 700; }
     label.teks:last-child { margin-bottom: 0; }
-    input[type=text], input[type=tel], textarea { display: block; width: 100%; margin-top: 5px; padding: 12px; font: inherit; color: inherit; background: #fff; border: 1px solid #9dbfd3; border-radius: 10px; }
-    ::placeholder { color: var(--abu); opacity: 1; }
-    :focus-visible { outline: 3px solid var(--laut); outline-offset: 2px; }
-    .hari { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    input[type=text], input[type=tel], textarea { display: block; width: 100%; margin-top: 5px; padding: 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 2px solid #a98bd0; border-radius: 10px; }
+    ::placeholder { color: #75628f; font-weight: 500; opacity: 1; }
+    :focus-visible { outline: 3px solid var(--ungu); outline-offset: 2px; }
+    .hari { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .hari label { position: relative; }
     .hari input { position: absolute; opacity: 0; inset: 0; }
-    .hari span { display: block; padding: 12px 4px; text-align: center; font-weight: 800; border: 2px solid var(--garis); border-radius: 12px; cursor: pointer; }
-    .hari .polos { display: inline; padding: 0; border: 0; font-weight: 800; }
+    .hari label > span { display: block; padding: 12px 4px; text-align: center; font-size: 18px; font-weight: 800; background: #fff; border: 2px solid var(--garis); border-radius: 14px; cursor: pointer; }
     .hari small { display: block; font-weight: 600; color: var(--abu); font-size: 14px; }
-    .hari input:checked + span { background: var(--laut); border-color: var(--laut); color: #fff; }
-    .hari input:checked + span small { color: #d3ebf8; }
-    .hari input:focus-visible + span { outline: 3px solid var(--laut); outline-offset: 2px; }
-    .hari input:disabled + span { opacity: .45; cursor: not-allowed; }
+    .hari input:checked + span { background: var(--ungu); border-color: var(--ungu); color: #fff; }
+    .hari input:checked + span small { color: #eadcfb; }
+    .hari input:focus-visible + span { outline: 3px solid var(--ungu); outline-offset: 2px; }
+    .hari input:disabled + span { opacity: .6; cursor: not-allowed; }
     .ket { margin: 0 0 12px; color: var(--abu); font-size: 15px; }
-    .kategori { display: flex; justify-content: space-between; margin: 14px 0 2px; padding: 7px 10px; background: var(--muda); border-radius: 8px; font-weight: 800; }
-    .barang { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e2eff7; }
-    .harga { display: block; color: var(--abu); font-size: 14px; font-weight: 600; }
+
+    .kat { --kb: #fff; --kt: var(--tinta); --kg: #e6d9f8; --kh: var(--ungu); --kc: var(--muda); --ka: var(--ungu); --kat: #fff; margin-bottom: 10px; background: var(--kb); color: var(--kt); border: 2px solid var(--garis); border-radius: 16px; overflow: hidden; }
+    .kat.k1 { --kb: var(--ungu); --kt: #fff; --kg: #7d50ba; --kh: #fff; --kc: var(--lilac); --ka: var(--lilac); --kat: var(--tinta); border-color: var(--ungu); }
+    .kat.k2 { --kb: var(--tinta); --kt: #fff; --kg: #47316b; --kh: var(--lilac); --kc: var(--lilac); --ka: var(--lilac); --kat: var(--tinta); border-color: var(--tinta); }
+    .kat summary { display: flex; align-items: center; gap: 10px; padding: 14px; cursor: pointer; list-style: none; }
+    .kat summary::-webkit-details-marker { display: none; }
+    .kat summary:focus-visible, .kat button:focus-visible { outline-color: var(--ka); outline-offset: -4px; }
+    .kat button:focus-visible { outline-color: var(--kt); outline-offset: 2px; }
+    .cip { padding: 3px 10px; border-radius: 8px; background: var(--kc); color: var(--tinta); font-weight: 800; }
+    .hrg { font: 800 27px/1 'Barlow Condensed', 'Barlow', sans-serif; color: var(--kh); font-style: italic; }
+    .hrg small { font: 600 14px 'Barlow', sans-serif; }
+    .jml { margin-left: auto; font-size: 14px; font-weight: 700; text-align: right; }
+    .panah { flex-shrink: 0; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.500; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+    .kat[open] .panah { transform: rotate(180deg); }
+    .barang { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 14px; padding: 7px 0; border-top: 1px solid var(--kg); }
+    .barang.ada > span:first-child { font-weight: 800; }
+    .harga { display: block; font-size: 14px; font-weight: 600; opacity: .85; }
     .barang b { width: 24px; text-align: center; }
     .qty { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .qty button { width: 42px; height: 42px; font-family: inherit; font-size: 22px; font-weight: 800; line-height: 1; padding: 0; border-radius: 10px; border: 1px solid #9dbfd3; background: #fff; color: var(--ink); cursor: pointer; }
-    .qty button:last-child { background: var(--laut); border-color: var(--laut); color: #fff; }
+    .barang:not(.ada) .qty > :not(:last-child) { visibility: hidden; }
+    .qty button { width: 44px; height: 44px; font-family: inherit; font-size: 22px; font-weight: 800; line-height: 1; padding: 0; border-radius: 12px; border: 2px solid var(--ka); background: transparent; color: var(--kt); cursor: pointer; }
+    .barang.ada .qty button:last-child { background: var(--ka); color: var(--kat); }
+
     ul { margin: 0; padding-left: 20px; }
-    li { margin-bottom: 7px; }
-    .setuju { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px; background: var(--muda); border-radius: 10px; font-weight: 700; cursor: pointer; }
-    .setuju input { width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--laut); }
-    .bawah { position: fixed; inset: auto 0 0; background: #fff; border-top: 1px solid var(--garis); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+    li { margin-bottom: 8px; }
+    li:last-child { margin-bottom: 0; }
+    li::marker { color: var(--ungu); font-weight: 800; }
+    .tolak { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+    .tolak li { display: flex; align-items: center; gap: 9px; margin: 0; padding: 9px 10px; background: #fff; border-radius: 12px; font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .tolak svg { flex-shrink: 0; width: 30px; height: 30px; fill: none; stroke: var(--tinta); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .tolak .no-entry { stroke: #be123c; stroke-width: 2.500; }
+    .setuju { display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: var(--muda); border: 2px solid var(--ungu); border-radius: 14px; font-weight: 700; cursor: pointer; }
+    .setuju input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; accent-color: var(--ungu); }
+    .bawah { position: fixed; inset: auto 0 0; z-index: 2; background: #fff; border-top: 1px solid var(--garis); box-shadow: 0 -4px 16px #1d0c3818; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
     .bawah .isi { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .bawah small { display: block; color: var(--abu); font-size: 14px; }
-    .bawah strong { font-size: 20px; }
-    .utama { padding: 13px 18px; font: inherit; font-weight: 800; border: 0; border-radius: 12px; background: var(--bola); color: var(--ink); cursor: pointer; }
+    .bawah strong { font-size: 21px; }
+    .utama { padding: 14px 18px; font: inherit; font-weight: 800; border: 0; border-radius: 12px; background: var(--ungu); color: #fff; cursor: pointer; }
     .utama:disabled { opacity: .5; cursor: not-allowed; }
     #pesanError { margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; background: #ffe4e6; color: #9f1239; font-weight: 700; }
-    .kedua { display: inline-block; padding: 11px 14px; font: inherit; font-weight: 700; border: 1px solid var(--garis); border-radius: 10px; background: var(--muda); color: #084669; text-decoration: none; cursor: pointer; }
+    .kedua { display: inline-block; padding: 11px 14px; font: inherit; font-weight: 700; border: 2px solid var(--ungu); border-radius: 12px; background: #fff; color: var(--ungu); text-decoration: none; text-align: center; cursor: pointer; }
+    .kedua:disabled { opacity: .55; }
+    .lebar { display: block; width: 100%; }
+    #buktiPilih { padding: 16px; border-style: dashed; background: var(--latar); }
+    #buktiUlang { margin-top: 8px; }
     #terkirim .aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    #qris { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto 12px; border-radius: 12px; }
-    h3 { margin: 18px 0 4px; font-size: 17px; font-weight: 800; }
+    #qris { display: block; width: 100%; max-width: 320px; height: auto; margin: 14px auto 12px; border-radius: 12px; }
+    h3 { margin: 20px 0 8px; font-size: 17px; font-weight: 800; }
+    #infoBayar { margin: 10px 0 0; }
     #buktiFoto { display: block; max-width: 160px; max-height: 220px; margin: 12px 0 0; border-radius: 10px; border: 1px solid var(--garis); }
     #buktiStatus { margin: 10px 0 0; font-weight: 700; }
+    #buktiStatus:empty { display: none; }
     #buktiStatus.ok { color: #047857; }
     #buktiStatus.gagal { color: #9f1239; }
-    ol { margin: 0 0 14px; padding-left: 22px; }
+    ol { margin: 16px 0 0; padding-left: 22px; }
     [hidden] { display: none !important; }
   </style>
 </head>
 <body>
   <header>
     <div class="isi">
-      <svg width="48" height="48" viewBox="0 0 40 40" aria-hidden="true" style="flex-shrink:0">
-        <circle cx="20" cy="20" r="18.5" fill="#dcf02f" stroke="#062338" stroke-width="2"/>
-        <g fill="none" stroke="#c8102e" stroke-width="1.8" stroke-linecap="round">
-          <path d="M9 6.5C15 14 15 26 9 33.5M31 6.5C25 14 25 26 31 33.5"/>
-          <path d="M10.2 13.2l4.6-1.6M11.2 18l5-.5M11.2 22l5 .5M10.2 26.8l4.6 1.6M29.8 13.2l-4.6-1.6M28.8 18l-5-.5M28.8 22l-5 .5M29.8 26.8l-4.6 1.6"/>
-        </g>
-      </svg>
-      <div>
-        <h1>TITIFINGTULS</h1>
-        <p>Titip barang konser BTS di GBK</p>
+      <div class="merek">
+        <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="18.8" fill="#1d0c38" stroke="#d9b8ff" stroke-width="1.8"/>
+          <g fill="none" stroke-linecap="round">
+            <path d="M5 15h8M3.500 20h7M6 25h7" stroke="#d9b8ff" stroke-width="1.800"/>
+            <circle cx="23.500" cy="20" r="9.500" fill="#d9b8ff"/>
+            <path d="M18.500 12.500c4 3 4 12-1 15.500M28.500 12c-4 4-3.500 12 1.500 15.500M19.500 16l3-1M20 20h3M18.500 24.500l3 1M27.500 15.500l-3-1M26.500 20h3M29 24l-3 1" stroke="#1d0c38" stroke-width="1.300"/>
+          </g>
+        </svg>
+        TITIFINGTULS
       </div>
+      <h1>
+        <span class="untuk">Booking titip barang</span>
+        <span>BTS WORLD TOUR</span>
+        <span class="arirang">ARIRANG</span>
+        <span>IN JAKARTA</span>
+      </h1>
+      <svg class="hiasan" viewBox="0 0 150 170" aria-hidden="true">
+        <defs><radialGradient id="cahaya"><stop offset="0" stop-color="#d9b8ff" stop-opacity=".75"/><stop offset="1" stop-color="#d9b8ff" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="96" cy="56" r="52" fill="url(#cahaya)"/>
+        <g transform="rotate(14 90 90)">
+          <rect x="82" y="80" width="16" height="12" rx="3" fill="#d9b8ff"/>
+          <rect x="79" y="89" width="22" height="72" rx="10" fill="#1d0c38" stroke="#d9b8ff" stroke-width="2"/>
+          <path d="M80 104h20" stroke="#d9b8ff" stroke-width="4"/>
+          <circle cx="90" cy="120" r="3.500" fill="#d9b8ff"/>
+          <path d="M90 82C70 68 58 56 58 42c0-10 7-17 16-17 7 0 13 4 16 10 3-6 9-10 16-10 9 0 16 7 16 17 0 14-12 26-32 40Z" fill="#d9b8ff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+          <ellipse cx="72" cy="40" rx="4.500" ry="7.500" transform="rotate(20 72 40)" fill="#fff" opacity=".8"/>
+        </g>
+        <g fill="#fff"><path transform="translate(34 40) scale(1.1)" opacity="1" d="M0-10Q1.5-1.5 10 0 1.5 1.5 0 10-1.5 1.5-10 0-1.5-1.5 0-10Z"/><path transform="translate(138 122) scale(0.8)" opacity="0.8" d="M0-10Q1.5-1.5 10 0 1.5 1.5 0 10-1.5 1.5-10 0-1.5-1.5 0-10Z"/><path transform="translate(48 112) scale(0.6)" opacity="0.7" d="M0-10Q1.5-1.5 10 0 1.5 1.5 0 10-1.5 1.5-10 0-1.5-1.5 0-10Z"/><path transform="translate(112 158) scale(0.7)" opacity="0.6" d="M0-10Q1.5-1.5 10 0 1.5 1.5 0 10-1.5 1.5-10 0-1.5-1.5 0-10Z"/></g>
+      </svg>
     </div>
+    <svg class="gunung" viewBox="0 0 1080 150" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#8a5fc4" d="M0 75L90 35l80 30 90-60 100 50 90-30 90 34L640 0l110 50 80-28 100 38 80-30 70 20V135H0Z"/>
+      <path fill="#f4eefc" d="M0 112l110-32 90 28 120-46 110 40 90-18 100 28 120-32 110 24 110-28 120 22v52H0Z"/>
+    </svg>
   </header>
 
   <main class="isi">
     <form id="form" novalidate>
       <fieldset>
-        <legend>Kapan nontonnya?</legend>
+        <legend><span class="no" aria-hidden="true">1</span>Kapan nontonnya?</legend>
         <div class="hari" id="hari"></div>
       </fieldset>
 
       <section>
-        <h2>Data kamu</h2>
+        <h2><span class="no" aria-hidden="true">2</span>Data kamu</h2>
+        <div class="kartu">
         <label class="teks">Nama
           <input type="text" id="nama" maxlength="60" autocomplete="name" placeholder="cth: Nisa" />
         </label>
         <label class="teks">Nomor WhatsApp
           <input type="tel" id="wa" maxlength="20" autocomplete="tel" placeholder="cth: 081234567890" />
         </label>
+        </div>
       </section>
 
       <section>
-        <h2>Barang yang dititip</h2>
-        <p class="ket">Belum pasti? Isi perkiraannya dulu. Total akhir dihitung dari barang yang kamu bawa di hari H.</p>
+        <h2><span class="no" aria-hidden="true">3</span>Barang yang dititip</h2>
+        <p class="ket">Harga per barang, per hari. Belum pasti? Isi perkiraannya dulu.</p>
         <div id="barang"><p class="ket">Memuat daftar barang...</p></div>
-        <label class="teks" style="margin-top:16px">Ciri-ciri barang
+        <label class="teks" style="margin-top:16px">Ciri-ciri barang (boleh kosong)
           <textarea id="detail" rows="2" maxlength="200" placeholder="cth: ransel hitam Eiger, payung biru"></textarea>
         </label>
       </section>
 
       <section>
-        <h2>Sebelum booking</h2>
-        <ul>
-          <li>Bayar DP <b>Rp10.000</b> untuk amankan slot, atau <b>langsung lunas</b> sesuai perkiraan total. DP memotong total biaya, dan sisanya dilunasi saat titip barang.</li>
-          <li>Kalau barang yang dibawa lebih banyak dari yang diisi di sini, tambahannya dibayar saat titip.</li>
-          <li><b>DP tidak bisa dikembalikan</b> kalau batal titip.</li>
-          <li>Titip dan ambil barang di <b>Patung Bung Karno GBK, dekat lapangan softball</b>.</li>
-          <li>Ambil barang maksimal <b>1 jam setelah konser selesai</b>. Lewat dari itu kena denda Rp15.000.</li>
-          <li>Tidak menerima barang berharga (uang tunai, perhiasan, laptop, kamera mahal).</li>
-          <li>Booking sah setelah pembayaran masuk dan dikonfirmasi admin lewat WhatsApp.</li>
+        <h2><span class="no" aria-hidden="true">4</span>Baca dulu ya</h2>
+        <ul class="kartu" style="padding-left:34px;margin-bottom:16px">
+          <li><b>DP Rp10.000 hangus</b> kalau batal titip. Kalau jadi, DP memotong total biaya.</li>
+          <li><b>Titik temu:</b> Patung Bung Karno GBK, dekat lapangan softball. Titip dan ambil di sini.</li>
+          <li><b>Ambil maksimal 1 jam</b> setelah konser selesai. Telat kena denda Rp15.000.</li>
+          <li><b>Barang nambah?</b> Selisihnya dibayar saat titip.</li>
+          <li><b>Booking sah</b> setelah pembayaran masuk dan dikonfirmasi admin lewat WhatsApp.</li>
         </ul>
-        <label class="setuju"><input type="checkbox" id="setuju" /> <span>Aku sudah baca dan setuju, termasuk DP yang tidak bisa dikembalikan.</span></label>
+        <h3>Yang tidak bisa dititip</h3>
+        <ul class="tolak">
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="11" width="16" height="10" rx="1.500"/><circle cx="16" cy="16" r="2"/><path class="no-entry" d="M6 6l20 20"/><circle class="no-entry" cx="16" cy="16" r="14"/></svg>Uang, perhiasan, dokumen penting</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="10" width="12" height="9" rx="1"/><path d="M7 22h18"/><path class="no-entry" d="M6 6l20 20"/><circle class="no-entry" cx="16" cy="16" r="14"/></svg>Laptop, kamera, tablet</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 12h10l-1.500 12h-7ZM16 12l1.500-5"/><path class="no-entry" d="M6 6l20 20"/><circle class="no-entry" cx="16" cy="16" r="14"/></svg>Makanan &amp; minuman</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8c4 5 5 7 5 10a5 5 0 0 1-10 0c0-3 1-5 5-10Z"/><path class="no-entry" d="M6 6l20 20"/><circle class="no-entry" cx="16" cy="16" r="14"/></svg>Barang berbahaya &amp; senjata</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="12.500" width="16" height="7" rx="3.500" transform="rotate(-40 16 16)"/><path class="no-entry" d="M6 6l20 20"/><circle class="no-entry" cx="16" cy="16" r="14"/></svg>Narkoba &amp; barang ilegal</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="19.500" rx="4" ry="3.300"/><path d="M10.500 14.500v.1M14 11v.1M18 11v.1M21.500 14.500v.1" stroke-width="3"/><path class="no-entry" d="M6 6l20 20"/><circle class="no-entry" cx="16" cy="16" r="14"/></svg>Hewan</li>
+        </ul>
+        <label class="setuju"><input type="checkbox" id="setuju" /> <span>Aku setuju, termasuk DP yang tidak bisa dikembalikan.</span></label>
       </section>
 
     </form>
 
-    <section id="terkirim" hidden tabindex="-1">
+    <section id="terkirim" class="kartu" hidden tabindex="-1">
       <h2>Satu langkah lagi: kirim pesannya</h2>
       <p style="margin:0">WhatsApp harusnya sudah terbuka dengan pesan booking kamu. Tekan kirim di sana. <span id="infoBukti"></span></p>
       <p style="margin:10px 0 0">Booking belum tercatat kalau pesannya belum terkirim.</p>
@@ -142,35 +211,41 @@
     </section>
 
     <section id="bayar">
-      <h2 id="judulBayar">Mau bayar berapa sekarang?</h2>
-      <div class="hari" role="radiogroup" aria-labelledby="judulBayar" style="margin-bottom:8px">
+      <h2 id="judulBayar"><span class="no" aria-hidden="true">5</span>Bayar dan upload bukti</h2>
+      <div class="kartu">
+      <div class="hari" role="radiogroup" aria-labelledby="judulBayar">
         <label><input type="radio" name="bayar" value="dp" checked /><span>Rp10.000<small>DP dulu</small></span></label>
         <label><input type="radio" name="bayar" value="lunas" disabled /><span><span id="lunasNominal" class="polos">Lunas</span><small id="lunasKet">Pilih barang dulu</small></span></label>
       </div>
       <p class="ket" id="infoBayar" aria-live="polite"></p>
       <img id="qris" src="qris.png" width="1130" height="1600" alt="QRIS atas nama TOKONYA MIDY, NMID ID1025435767377" />
+      <a class="kedua lebar" href="qris.png" download="QRIS-TitiFingtuls.png">Simpan QRIS</a>
       <ol>
-        <li>Simpan QRIS ini, atau screenshot.</li>
-        <li>Buka aplikasi bank atau e-wallet, pilih scan QRIS, lalu ambil gambarnya dari galeri.</li>
-        <li>Pastikan nama penerimanya <b>TOKONYA MIDY</b>, lalu isi nominal <b id="nominal">Rp10.000</b>.</li>
-        <li>Screenshot bukti bayarnya, lalu upload di bawah.</li>
+        <li>Scan QRIS ini dari aplikasi bank atau e-wallet. Kalau pakai HP yang sama, simpan dulu lalu pilih dari galeri.</li>
+        <li>Cek nama penerimanya <b>TOKONYA MIDY</b>, lalu isi nominal <b id="nominal">Rp10.000</b>.</li>
+        <li>Screenshot bukti bayarnya, lalu upload di bawah ini.</li>
       </ol>
-      <a class="kedua" href="qris.png" download="QRIS-TitiFingtuls.png">Simpan QRIS</a>
 
       <h3>Upload bukti bayar</h3>
-      <p class="ket" style="margin:0 0 10px">Hanya admin yang bisa melihat bukti ini.</p>
       <input type="file" id="buktiInput" accept="image/*" hidden />
-      <button class="kedua" id="buktiPilih" type="button">Pilih foto bukti bayar</button>
-      <button class="kedua" id="buktiUlang" type="button" hidden>Coba upload lagi</button>
+      <button class="kedua lebar" id="buktiPilih" type="button">Pilih foto bukti bayar</button>
+      <button class="kedua lebar" id="buktiUlang" type="button" hidden>Coba upload lagi</button>
       <img id="buktiFoto" alt="Bukti bayar yang kamu pilih" hidden />
       <p id="buktiStatus" role="status"></p>
+      <p class="ket" style="margin:10px 0 0">Bukti ini hanya bisa dilihat admin.</p>
+      </div>
     </section>
   </main>
+  <svg class="gunung kaki" viewBox="0 0 1080 150" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#e2d4f6" d="M0 75L90 35l80 30 90-60 100 50 90-30 90 34L640 0l110 50 80-28 100 38 80-30 70 20V135H0Z"/>
+    <path fill="#d3bff0" d="M0 112l110-32 90 28 120-46 110 40 90-18 100 28 120-32 110 24 110-28 120 22v52H0Z"/>
+  </svg>
+  <div class="dasar"></div>
 
   <div class="bawah" id="bawah">
     <p id="pesanError" class="isi" role="alert" hidden></p>
     <div class="isi">
-      <div><small>Perkiraan total</small><strong id="total">Rp0</strong></div>
+      <div><small id="totalKet">Perkiraan total</small><strong id="total">Rp0</strong></div>
       <button class="utama" type="submit" form="form" id="kirim">Kirim ke WhatsApp</button>
     </div>
   </div>
@@ -202,7 +277,6 @@
       { id: 'std-besar-5', size: 'Besar', name: 'Sepatu', price: 30000 },
       { id: 'std-koper-1', size: 'Koper', name: 'Koper kabin 18–24 inci', price: 45000 }
     ];
-    const NAMA_KATEGORI = { Kecil: 'Barang kecil', Besar: 'Barang besar' };
     let tarif = [];
     const MAX_QTY = 10;
     const DP = 10000;
@@ -232,20 +306,34 @@
 
     function tampilkanBarang() {
       const kategori = [...new Set(tarif.map((x) => x.size))];
-      $('barang').innerHTML = kategori.map((k) => {
+      $('barang').innerHTML = kategori.map((k, i) => {
         const isi = tarif.filter((x) => x.size === k);
-        const samaHarga = isi.every((x) => x.price === isi[0].price);
+        const termurah = Math.min(...isi.map((x) => x.price));
+        const samaHarga = isi.every((x) => x.price === termurah);
         return `
-          <div class="kategori"><span>${aman(NAMA_KATEGORI[k] || k)}</span>${samaHarga ? `<span>${rp(isi[0].price)} / barang</span>` : ''}</div>
-          ${isi.map((x) => `
-            <div class="barang"><span>${aman(x.name)}${samaHarga ? '' : `<small class="harga">${rp(x.price)}</small>`}</span>
-              <span class="qty">
-                <button type="button" data-id="${aman(x.id)}" data-ubah="-1" aria-label="Kurangi ${aman(x.name)}">−</button>
-                <b data-qty="${aman(x.id)}" aria-live="polite">${qty[x.id] || 0}</b>
-                <button type="button" data-id="${aman(x.id)}" data-ubah="1" aria-label="Tambah ${aman(x.name)}">+</button>
-              </span>
-            </div>`).join('')}`;
+          <details class="kat k${i % 3}" data-kat="${aman(k)}"${i === 0 ? ' open' : ''}>
+            <summary><span class="cip">${aman(k)}</span><span class="hrg">${samaHarga ? '' : '<small>mulai</small> '}${rp(termurah)}</span><span class="jml"></span><svg class="panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+            ${isi.map((x) => `
+              <div class="barang${qty[x.id] ? ' ada' : ''}"><span>${aman(x.name)}${samaHarga ? '' : `<small class="harga">${rp(x.price)}</small>`}</span>
+                <span class="qty">
+                  <button type="button" data-id="${aman(x.id)}" data-ubah="-1" aria-label="Kurangi ${aman(x.name)}">−</button>
+                  <b data-qty="${aman(x.id)}" aria-live="polite">${qty[x.id] || 0}</b>
+                  <button type="button" data-id="${aman(x.id)}" data-ubah="1" aria-label="Tambah ${aman(x.name)}">+</button>
+                </span>
+              </div>`).join('')}
+          </details>`;
       }).join('');
+      tampilkanJumlah();
+    }
+
+    function tampilkanJumlah() {
+      document.querySelectorAll('.kat').forEach((el) => {
+        const isi = tarif.filter((x) => x.size === el.dataset.kat);
+        const n = isi.reduce((s, x) => s + (qty[x.id] || 0), 0);
+        el.querySelector('.jml').textContent = n ? `${n} dipilih` : `${isi.length} pilihan`;
+      });
+      const semua = pilihan().reduce((s, x) => s + x.qty, 0);
+      $('totalKet').textContent = semua ? `Perkiraan · ${semua} barang` : 'Perkiraan total';
     }
 
     async function muatTarif() {
@@ -281,6 +369,9 @@
       const id = btn.dataset.id;
       qty[id] = Math.min(MAX_QTY, Math.max(0, (qty[id] || 0) + Number(btn.dataset.ubah)));
       btn.parentElement.querySelector('[data-qty]').textContent = qty[id];
+      btn.closest('.barang').classList.toggle('ada', qty[id] > 0);
+      if (!qty[id]) btn.parentElement.lastElementChild.focus();
+      tampilkanJumlah();
       $('total').textContent = rp(hitungTotal());
       tampilkanBayar();
     });
